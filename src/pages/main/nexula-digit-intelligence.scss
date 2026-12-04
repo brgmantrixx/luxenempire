@@ -12,7 +12,12 @@
     --nexula-orange: #ff9b42;
     width: 166.6667%;
     zoom: 0.6;
-    min-height: 100vh;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     padding: 2.2rem;
     color: #f5f2ff;
     background:
@@ -139,7 +144,9 @@
 .nexula-intel-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: minmax(33rem, 0.9fr) minmax(30rem, 1.1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    flex: 1 1 auto;
+    min-height: 0;
     gap: 1.2rem;
 }
 .nexula-panel {
@@ -175,16 +182,18 @@
     white-space: nowrap;
 }
 
-.nexula-digit-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
+.nexula-digit-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 0.7rem; }
 .nexula-digit-orb {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 11rem;
-    padding: 0.8rem 0.35rem;
+    width: min(100%, 11rem);
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+    padding: 0.65rem;
     border: 1px solid rgba(180, 183, 205, 0.38);
-    border-radius: 1rem;
+    border-radius: 50%;
     color: #dce0eb;
     background: radial-gradient(circle at 50% 15%, rgba(255,255,255,0.1), transparent 55%), linear-gradient(145deg, #25283a, #101321);
     box-shadow: inset 0 0.2rem 0.8rem rgba(255,255,255,0.07), 0 0.8rem 1.6rem rgba(0,0,0,0.28);
@@ -250,9 +259,9 @@
 
 @keyframes nexula-tick-in { from { transform: translateY(0.4rem) scale(0.92); opacity: 0.2; } to { transform: translateY(0) scale(1); opacity: 1; } }
 
-@media (max-width: 1400px) {
-    .nexula-digit-intel { width: 100%; zoom: 1; padding: 1.2rem; }
-    .nexula-intel-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+@media (max-width: 1100px) {
+    .nexula-digit-intel { width: 100%; zoom: 1; aspect-ratio: auto; min-height: 100vh; padding: 1.2rem; overflow: visible; }
+    .nexula-intel-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; flex: none; }
     .nexula-panel { min-height: 30rem; }
 }
 @media (max-width: 760px) {
