@@ -124,3 +124,128 @@
         animation-duration: 0.01ms !important;
     }
 }
+
+
+/*
+ * LUXEN EMPIRE — contrast and responsive finishing layer
+ * Presentation-only: leave Deriv markup, Blockly blocks, workspace geometry,
+ * stores, API calls, OAuth and contract execution unchanged.
+ */
+.bot-dashboard.bot {
+    color-scheme: dark;
+    --luxen-panel: #0b1424;
+    --luxen-panel-raised: #111e32;
+    --luxen-field: #07111f;
+    --luxen-text-strong: #f3f8ff;
+    --luxen-text-soft: #b8c9dc;
+    --luxen-focus: #48eaff;
+}
+
+/* Consistent contrast on existing Deriv controls and form fields. */
+.bot-dashboard.bot .dc-input,
+.bot-dashboard.bot .dc-input__field,
+.bot-dashboard.bot .dc-input__container,
+.bot-dashboard.bot .dc-dropdown,
+.bot-dashboard.bot .dc-dropdown__display,
+.bot-dashboard.bot .dc-select-native,
+.bot-dashboard.bot input:not([type='checkbox']):not([type='radio']),
+.bot-dashboard.bot select,
+.bot-dashboard.bot textarea {
+    color: var(--luxen-text-strong);
+    background-color: var(--luxen-field);
+    border-color: rgba(72, 234, 255, 0.34);
+}
+
+.bot-dashboard.bot .dc-input input,
+.bot-dashboard.bot .dc-input__field input,
+.bot-dashboard.bot input::placeholder,
+.bot-dashboard.bot textarea::placeholder {
+    color: var(--luxen-text-soft);
+    opacity: 1;
+}
+
+.bot-dashboard.bot .dc-input__label,
+.bot-dashboard.bot .dc-dropdown__label,
+.bot-dashboard.bot label {
+    color: var(--luxen-text-soft);
+}
+
+/* Dark menus and dialogs keep readable text contrast. */
+.bot-dashboard.bot .dc-popover__content,
+.bot-dashboard.bot .dc-dropdown__list,
+.bot-dashboard.bot .dc-menu__content,
+.bot-dashboard.bot .dc-dialog__content,
+.bot-dashboard.bot .dc-dialog__dialog,
+.bot-dashboard.bot .dc-modal__container,
+.bot-dashboard.bot .dc-modal__content {
+    color: var(--luxen-text-strong);
+    background: var(--luxen-panel);
+    border-color: var(--luxen-border);
+}
+
+.bot-dashboard.bot .dc-popover__content *,
+.bot-dashboard.bot .dc-dropdown__list *,
+.bot-dashboard.bot .dc-menu__content *,
+.bot-dashboard.bot .dc-dialog__content *,
+.bot-dashboard.bot .dc-modal__content * {
+    color: inherit;
+}
+
+.bot-dashboard.bot .dc-popover__content button:hover,
+.bot-dashboard.bot .dc-dropdown__list button:hover,
+.bot-dashboard.bot .dc-menu__content button:hover {
+    background: rgba(53, 231, 255, 0.12);
+}
+
+.bot-dashboard.bot .dc-text,
+.bot-dashboard.bot .dc-text-field__hint,
+.bot-dashboard.bot .dc-input__hint,
+.bot-dashboard.bot .dc-dropdown__hint {
+    color: var(--luxen-text-soft);
+}
+
+.bot-dashboard.bot button:focus-visible,
+.bot-dashboard.bot [role='button']:focus-visible,
+.bot-dashboard.bot input:focus-visible,
+.bot-dashboard.bot select:focus-visible,
+.bot-dashboard.bot textarea:focus-visible {
+    outline: 2px solid var(--luxen-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px rgba(72, 234, 255, 0.16);
+}
+
+/* Preserve the Blockly workspace while improving toolbox contrast. */
+.bot-dashboard.bot .blocklyToolboxDiv,
+.bot-dashboard.bot .blocklyFlyoutBackground {
+    background-color: #091426 !important;
+}
+
+.bot-dashboard.bot .blocklyTreeLabel,
+.bot-dashboard.bot .blocklyTreeRow {
+    color: #eaf7ff !important;
+}
+
+/* Touch-friendly existing navigation and run panel. */
+@media (max-width: 860px) {
+    .bot-dashboard.bot .dc-tabs__list {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+    }
+
+    .bot-dashboard.bot .run-panel {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .bot-dashboard.bot .dc-tabs__item {
+        min-height: 42px;
+        white-space: nowrap;
+    }
+
+    .bot-dashboard.bot .run-panel,
+    .bot-dashboard.bot .run-panel__content {
+        max-width: 100vw;
+    }
+}
