@@ -42,12 +42,15 @@ const digitFromQuote = (quote: number, pipSize?: number) => {
     return Number(fixed.charAt(fixed.length - 1));
 };
 
-const makeTick = (quote: number, epoch: number, pipSize?: number): Tick => ({
-    epoch,
-    quote,
-    digit: digitFromQuote(quote, pipSize),
-    displayQuote: Number.isFinite(quote) ? quote.toFixed(Number.isInteger(pipSize) ? Math.min(pipSize as number, 10) : 2) : String(quote),
-});
+const makeTick = (quote: number, epoch: number, pipSize?: number): Tick => {
+    const precision = precisionFromPip(pipSize) ?? 2;
+    return {
+        epoch,
+        quote,
+        digit: digitFromQuote(quote, pipSize),
+        displayQuote: Number.isFinite(quote) ? quote.toFixed(precision) : String(quote),
+    };
+};
 
 const getStats = (ticks: Tick[]) => {
     const counts = Array.from({ length: 10 }, () => 0);
@@ -76,16 +79,18 @@ const rankFor = (digit: number, ranked: { digit: number; count: number }[]) => {
 const normalizeMarketLabel = (value: string) =>
     value.toLowerCase().replace(/\s+index/g, '').replace(/\s+/g, ' ').trim();
 
+const symbolFromActiveItem = (item: any): string => String(item?.underlying_symbol ?? item?.symbol ?? '');
+
 const resolveSymbol = (market: Market, activeSymbols: any[]) => {
     const aliases = market.aliases.map(normalizeMarketLabel);
     const match = activeSymbols.find(item => {
         const labels = [item.underlying_symbol_name, item.display_name, item.market_display_name, item.submarket_display_name]
             .filter(Boolean)
             .map((value: string) => normalizeMarketLabel(String(value)));
-        const symbol = item.underlying_symbol ?? item.symbol;
+        const symbol = symbolFromActiveItem(item);
         return labels.some((label: string) => aliases.includes(label)) || symbol === market.fallback;
     });
-    return match?.underlying_symbol || match?.symbol || '';
+    return symbolFromActiveItem(match);
 };
 
 const getMarketPrecision = (item: any): number | undefined =>
@@ -188,7 +193,7 @@ const NexulaDigitIntelligence = () => {
                 }
                 const resolved = MARKETS.map(market => {
                     const symbol = resolveSymbol(market, symbols);
-                    const metadata = symbols.find((item: any) => item.symbol === symbol);
+                    const metadata = symbols.find((item: any) => symbolFromActiveItem(item) === symbol);
                     return { market, symbol, precision: getMarketPrecision(metadata) };
                 }).filter(item => item.symbol);
                 resolved.forEach(({ market, symbol, precision }) => {
@@ -207,17 +212,19 @@ const NexulaDigitIntelligence = () => {
             const marketIndex = typeof requestId === 'number'
                 ? (requestId >= 500 ? requestId - 500 : requestId >= 100 ? requestId - 100 : -1)
                 : -1;
-            const marketName = marketIndex >= 0 && marketIndex < MARKETS.length ? MARKETS[marketIndex].name : '';
-            if (data.msg_type === 'history' && marketName && data.history?.prices && data.history?.times) {
+            const requestMarket = marketIndex >= 0 && marketIndex < MARKETS.length ? MARKETS[marketIndex].name : '';
+            const requestedSymbol = String(data.echo_req?.ticks_history ?? data.echo_req?.ticks ?? data.history?.symbol ?? '');
+            const historyMarket = requestMarket || MARKETS.find(market => marketStatesRef.current[market.name]?.symbol === requestedSymbol)?.name || '';
+            if (data.msg_type === 'history' && historyMarket && data.history?.prices && data.history?.times) {
                 const historyTicks = data.history.prices.map((price: number, index: number) =>
-                    makeTick(Number(price), Number(data.history.times[index]), data.pip_size ?? marketStatesRef.current[marketName]?.precision)
+                    makeTick(Number(price), Number(data.history.times[index]), data.pip_size ?? marketStatesRef.current[historyMarket]?.precision)
                 );
-                updateMarket(marketName, current => ({ ...current, ticks: historyTicks.slice(-2000) }));
+                updateMarket(historyMarket, current => ({ ...current, ticks: historyTicks.slice(-2000) }));
                 return;
             }
             if (data.msg_type === 'tick' && data.tick) {
                 const symbol = String(data.tick.underlying_symbol || data.tick.symbol || data.echo_req?.ticks || '');
-                const target = marketName || MARKETS.find(market => marketStatesRef.current[market.name]?.symbol === symbol)?.name;
+                const target = requestMarket || MARKETS.find(market => marketStatesRef.current[market.name]?.symbol === symbol)?.name;
                 if (!target || pausedRef.current) return;
                 const nextTick = makeTick(
                     Number(data.tick.quote),
@@ -433,6 +440,24 @@ const NexulaDigitIntelligence = () => {
                             </div>
                         ))}
                         {!alerts.length && <div className='nexula-empty-alerts'><strong>SCANNING 19 MARKETS</strong><span>Qualifiers appear after a market has 1,000 live/history ticks and satisfies every rule. No qualifying setup currently detected.</span></div>}
+                    </div>
+                    <div className='nexula-market-coverage' aria-label='All-market scanner coverage'>
+                        {MARKETS.map(market => {
+                            const state = marketStates[market.name];
+                            const count = state?.ticks.length || 0;
+                            const phase = state?.available === false ? 'UNAVAILABLE' : !state?.available ? 'DISCOVERING' : count >= 1000 ? 'READY' : 'COLLECTING';
+                            const progress = state?.available ? Math.min(100, (count / 1000) * 100) : 0;
+                            return (
+                                <div className={'nexula-market-coverage-row coverage-' + phase.toLowerCase()} key={market.name}>
+                                    <div className='nexula-market-coverage-top'>
+                                        <strong>{market.name}</strong>
+                                        <span>{phase}</span>
+                                    </div>
+                                    <div className='nexula-market-progress'><i style={{ width: progress + '%' }} /></div>
+                                    <small>{state?.symbol || 'Awaiting Deriv symbol'} · {count.toLocaleString()} / 1,000 ticks</small>
+                                </div>
+                            );
+                        })}
                     </div>
                     <div className='nexula-scanner-footer'>
                         <span>{MARKETS.filter(market => marketStates[market.name]?.available).length} / 19 MARKETS CONNECTED</span>
