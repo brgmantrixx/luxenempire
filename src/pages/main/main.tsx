@@ -87,10 +87,11 @@ const AppWrapper = observer(() => {
     const [right_tab_shadow, setRightTabShadow] = useState<boolean>(false);
     const [active_luxen_module, setActiveLuxenModule] = useState('Dashboard');
 
-    // Dashboard is the single LUXEN top-level module. The original Deriv tabs remain
-    // available inside it as sub-tabs, so their functionality is not duplicated.
+    // Keep the single LUXEN navigation selection aligned with the original Deriv tab.
+    // These are the same original workspaces, now reached directly from the main nav.
     useEffect(() => {
-        setActiveLuxenModule('Dashboard');
+        const native_modules = ['Dashboard', 'Bot Builder', 'Charts', 'Tutorials'];
+        if (native_modules[active_tab]) setActiveLuxenModule(native_modules[active_tab]);
     }, [active_tab]);
 
     // Trade type modal state
@@ -352,7 +353,8 @@ const AppWrapper = observer(() => {
     const handleTabChange = React.useCallback(
         (tab_index: number) => {
             setActiveTab(tab_index);
-            setActiveLuxenModule('Dashboard');
+            const native_modules = ['Dashboard', 'Bot Builder', 'Charts', 'Tutorials'];
+            if (native_modules[tab_index]) setActiveLuxenModule(native_modules[tab_index]);
             const el_id = TAB_IDS[tab_index];
             if (el_id) {
                 const el_tab = document.getElementById(el_id);
@@ -367,7 +369,10 @@ const AppWrapper = observer(() => {
 
     const handleLuxenModuleChange = (module_name: string) => {
         const native_tab_index: Record<string, number> = {
-            Dashboard: DASHBOARD,
+            Dashboard: DBOT_TABS.DASHBOARD,
+            'Bot Builder': DBOT_TABS.BOT_BUILDER,
+            Charts: DBOT_TABS.CHART,
+            Tutorials: DBOT_TABS.TUTORIAL,
         };
         if (native_tab_index[module_name] !== undefined) {
             handleTabChange(native_tab_index[module_name]);
@@ -396,7 +401,7 @@ const AppWrapper = observer(() => {
                 >
                     <div className='luxen-workspace'>
                         <nav className='luxen-module-nav' aria-label='LUXEN EMPIRE modules'>
-                            {['Dashboard', 'FREE BOT', 'PREMIUM BOT', 'ANALYSIS TOOL', 'MANUAL TRADER', 'PRO EDGE'].map(module_name => (
+                            {['Dashboard', 'Bot Builder', 'FREE BOT', 'PREMIUM BOT', 'Charts', 'ANALYSIS TOOL', 'MANUAL TRADER', 'PRO EDGE', 'Tutorials'].map(module_name => (
                                 <button
                                     type='button'
                                     key={module_name}
@@ -408,7 +413,7 @@ const AppWrapper = observer(() => {
                                 </button>
                             ))}
                         </nav>
-                        {active_luxen_module === 'Dashboard' ? (
+                        {['Dashboard', 'Bot Builder', 'Charts', 'Tutorials'].includes(active_luxen_module) ? (
                         <>
                         {!isDesktop && left_tab_shadow && <span className='tabs-shadow tabs-shadow--left' />}{' '}
                         <Tabs active_index={active_tab} className='main__tabs' onTabItemClick={handleTabChange} top>
