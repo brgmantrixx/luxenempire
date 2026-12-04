@@ -43,6 +43,7 @@ import ChartModal from '../chart/chart-modal';
 import Dashboard from '../dashboard';
 import RunStrategy from '../dashboard/run-strategy';
 import LuxenModuleHub from './luxen-module-hub';
+import NexulaDigitIntelligence from './nexula-digit-intelligence';
 import './main.scss';
 
 const ChartWrapper = lazy(() => import('../chart/chart-wrapper'));
@@ -496,16 +497,7 @@ const AppWrapper = observer(() => {
                         {!isDesktop && right_tab_shadow && <span className='tabs-shadow tabs-shadow--right' />}{' '}
                         </>
                         ) : active_luxen_module === 'ANALYSIS TOOL' ? (
-                            <div className='luxen-module-content luxen-module-content--analysis'>
-                                <div className='luxen-module-content__intro'>
-                                    <span className='luxen-module-content__eyebrow'>LIVE MARKET VIEW</span>
-                                    <h2>Analysis Tool</h2>
-                                    <p>Live Deriv chart with last-digit statistics. This workspace is analysis-only; it does not place trades.</p>
-                                </div>
-                                <Suspense fallback={<ChunkLoader message={localize('Loading live market analysis...')} />}>
-                                    <ChartWrapper show_digits_stats={true} />
-                                </Suspense>
-                            </div>
+                            <NexulaDigitIntelligence />
                         ) : (
                             <LuxenModuleHub
                                 moduleName={active_luxen_module}
