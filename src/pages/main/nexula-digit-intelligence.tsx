@@ -29,8 +29,15 @@ const MARKETS: Market[] = [
     { name: 'Bear Market Index', aliases: ['bear market index'], fallback: 'BEAR' },
 ];
 
+const precisionFromPip = (value: unknown): number | undefined => {
+    const pip = Number(value);
+    if (Number.isFinite(pip) && pip > 0 && pip < 1) return Math.max(0, Math.min(10, Math.round(-Math.log10(pip))));
+    if (Number.isInteger(pip) && pip >= 0 && pip <= 10) return pip;
+    return undefined;
+};
+
 const digitFromQuote = (quote: number, pipSize?: number) => {
-    const precision = Number.isInteger(pipSize) && (pipSize as number) >= 0 ? Math.min(pipSize as number, 10) : 2;
+    const precision = precisionFromPip(pipSize) ?? 2;
     const fixed = quote.toFixed(precision);
     return Number(fixed.charAt(fixed.length - 1));
 };
@@ -72,20 +79,17 @@ const normalizeMarketLabel = (value: string) =>
 const resolveSymbol = (market: Market, activeSymbols: any[]) => {
     const aliases = market.aliases.map(normalizeMarketLabel);
     const match = activeSymbols.find(item => {
-        const labels = [item.display_name, item.market_display_name, item.submarket_display_name]
+        const labels = [item.underlying_symbol_name, item.display_name, item.market_display_name, item.submarket_display_name]
             .filter(Boolean)
             .map((value: string) => normalizeMarketLabel(String(value)));
-        return labels.some((label: string) => aliases.includes(label)) || item.symbol === market.fallback;
+        const symbol = item.underlying_symbol ?? item.symbol;
+        return labels.some((label: string) => aliases.includes(label)) || symbol === market.fallback;
     });
-    return match?.symbol || '';
+    return match?.underlying_symbol || match?.symbol || '';
 };
 
-const getMarketPrecision = (item: any): number | undefined => {
-    if (Number.isInteger(item?.pip_size) && item.pip_size >= 0 && item.pip_size <= 10) return item.pip_size;
-    const pip = Number(item?.pip);
-    if (pip > 0 && pip < 1) return Math.max(0, Math.min(10, Math.round(-Math.log10(pip))));
-    return undefined;
-};
+const getMarketPrecision = (item: any): number | undefined =>
+    precisionFromPip(item?.pip_size ?? item?.pip);
 
 const NexulaDigitIntelligence = () => {
     const [selectedMarket, setSelectedMarket] = useState(MARKETS[0].name);
@@ -212,7 +216,7 @@ const NexulaDigitIntelligence = () => {
                 return;
             }
             if (data.msg_type === 'tick' && data.tick) {
-                const symbol = String(data.tick.symbol || data.echo_req?.ticks || '');
+                const symbol = String(data.tick.underlying_symbol || data.tick.symbol || data.echo_req?.ticks || '');
                 const target = marketName || MARKETS.find(market => marketStatesRef.current[market.name]?.symbol === symbol)?.name;
                 if (!target || pausedRef.current) return;
                 const nextTick = makeTick(
