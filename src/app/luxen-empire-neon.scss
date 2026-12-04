@@ -1,0 +1,126 @@
+/*
+ * LUXEN EMPIRE neon skin
+ * Presentation-only overrides: preserve Deriv's existing component tree,
+ * navigation order, Blockly workspace geometry, API/authentication and stores.
+ */
+.bot-dashboard.bot {
+    --luxen-bg: #070b14;
+    --luxen-surface: #0d1422;
+    --luxen-surface-raised: #111d30;
+    --luxen-border: rgba(65, 221, 255, 0.22);
+    --luxen-cyan: #35e7ff;
+    --luxen-violet: #9b70ff;
+    --luxen-green: #35e69b;
+    --luxen-text: #eaf7ff;
+    --luxen-muted: #8da5bd;
+    color: var(--luxen-text);
+    background:
+        radial-gradient(ellipse at 12% 0%, rgba(53, 231, 255, 0.09), transparent 34%),
+        radial-gradient(ellipse at 92% 8%, rgba(155, 112, 255, 0.10), transparent 30%),
+        var(--luxen-bg);
+}
+
+.bot-dashboard.bot .main,
+.bot-dashboard.bot .main__container,
+.bot-dashboard.bot .dc-tabs__content,
+.bot-dashboard.bot .dashboard,
+.bot-dashboard.bot .bot-builder {
+    background-color: transparent;
+}
+
+.bot-dashboard.bot .dc-tabs__list {
+    background: rgba(9, 17, 31, 0.96);
+    border: 1px solid var(--luxen-border);
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 0 18px rgba(53, 231, 255, 0.07), inset 0 1px rgba(255, 255, 255, 0.035);
+}
+
+.bot-dashboard.bot .dc-tabs__item {
+    color: var(--luxen-muted);
+    transition: color 160ms ease, background 160ms ease, text-shadow 160ms ease;
+}
+
+.bot-dashboard.bot .dc-tabs__item:hover {
+    color: var(--luxen-cyan);
+    background: rgba(53, 231, 255, 0.055);
+}
+
+.bot-dashboard.bot .dc-tabs__item--active,
+.bot-dashboard.bot .dc-tabs__active {
+    color: var(--luxen-text);
+    text-shadow: 0 0 12px rgba(53, 231, 255, 0.48);
+}
+
+.bot-dashboard.bot .dc-tabs__active-line {
+    background: linear-gradient(90deg, var(--luxen-cyan), var(--luxen-violet));
+    box-shadow: 0 0 10px rgba(53, 231, 255, 0.65);
+}
+
+.bot-dashboard.bot .dc-tabs__content {
+    border-color: var(--luxen-border);
+}
+
+.bot-dashboard.bot .run-panel,
+.bot-dashboard.bot .run-panel__content,
+.bot-dashboard.bot .dashboard__toolbox,
+.bot-dashboard.bot .dashboard__run-strategy-wrapper,
+.bot-dashboard.bot .dc-dialog__content {
+    border-color: var(--luxen-border);
+}
+
+.bot-dashboard.bot .run-panel,
+.bot-dashboard.bot .dashboard__toolbox {
+    background: linear-gradient(145deg, rgba(17, 29, 48, 0.98), rgba(9, 16, 29, 0.98));
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24), 0 0 14px rgba(53, 231, 255, 0.045);
+}
+
+.bot-dashboard.bot button,
+.bot-dashboard.bot [role='button'] {
+    transition: border-color 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+.bot-dashboard.bot button:focus-visible,
+.bot-dashboard.bot [role='button']:focus-visible,
+.bot-dashboard.bot input:focus-visible,
+.bot-dashboard.bot select:focus-visible {
+    outline: 2px solid var(--luxen-cyan);
+    outline-offset: 2px;
+}
+
+.bot-dashboard.bot .dc-btn--primary,
+.bot-dashboard.bot .dc-btn__primary,
+.bot-dashboard.bot .animation__button {
+    box-shadow: 0 0 14px rgba(53, 231, 255, 0.18);
+}
+
+.bot-dashboard.bot .dc-btn--primary:hover,
+.bot-dashboard.bot .dc-btn__primary:hover,
+.bot-dashboard.bot .animation__button:hover {
+    filter: brightness(1.12);
+    box-shadow: 0 0 18px rgba(53, 231, 255, 0.3);
+}
+
+.bot-dashboard.bot .injectionDiv {
+    border-radius: 10px;
+}
+
+.bot-dashboard.bot .blocklyToolboxDiv,
+.bot-dashboard.bot .blocklyFlyout {
+    filter: drop-shadow(0 0 10px rgba(53, 231, 255, 0.08));
+}
+
+.bot-dashboard.bot .dc-dialog__wrapper,
+.bot-dashboard.bot .dc-dialog__dialog {
+    border: 1px solid var(--luxen-border);
+    box-shadow: 0 0 28px rgba(53, 231, 255, 0.10);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bot-dashboard.bot *,
+    .bot-dashboard.bot *::before,
+    .bot-dashboard.bot *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
