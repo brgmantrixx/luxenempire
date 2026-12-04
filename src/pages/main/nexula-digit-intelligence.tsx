@@ -67,9 +67,13 @@ const rankFor = (digit: number, ranked: { digit: number; count: number }[]) => {
 };
 
 const resolveSymbol = (market: Market, activeSymbols: any[]) => {
+    const normalize = (value: string) => value.toLowerCase().replace(/\\s+index/g, '').replace(/\\s+/g, ' ').trim();
+    const aliases = market.aliases.map(normalize);
     const match = activeSymbols.find(item => {
-        const label = String(item.display_name || item.market_display_name || '').toLowerCase();
-        return market.aliases.some(alias => label.includes(alias));
+        const labels = [item.display_name, item.market_display_name, item.submarket_display_name]
+            .filter(Boolean)
+            .map((value: string) => normalize(String(value)));
+        return labels.some((label: string) => aliases.includes(label));
     });
     return match?.symbol || '';
 };
@@ -133,7 +137,6 @@ const NexulaDigitIntelligence = () => {
         socketRef.current = socket;
 
         socket.onopen = () => {
-            reconnectRef.current = 0;
             setStatus('CONNECTED');
             lastMessageAtRef.current = Date.now();
             socket.send(JSON.stringify({ active_symbols: 'brief', req_id: 1 }));
