@@ -754,3 +754,192 @@
     align-items: center;
     justify-content: center;
 }
+
+
+/* LUXEN EMPIRE nine-module workspace navigation */
+.luxen-workspace {
+    min-width: 0;
+    width: 100%;
+}
+
+.luxen-module-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin: 0 0 1.2rem;
+    padding: 0.7rem;
+    overflow-x: auto;
+    border: 1px solid var(--luxen-border, var(--general-section-2));
+    border-radius: 1rem;
+    background: var(--luxen-surface, var(--general-section-1));
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+}
+
+.luxen-module-nav__item {
+    flex: 0 0 auto;
+    min-height: 3.8rem;
+    padding: 0.8rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 0.7rem;
+    color: var(--luxen-muted, var(--text-general));
+    background: transparent;
+    font: inherit;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+
+    &:hover {
+        color: var(--luxen-text, var(--text-prominent));
+        background: var(--luxen-surface-raised, var(--general-section-2));
+    }
+
+    &.is-active {
+        color: var(--luxen-text, var(--text-prominent));
+        border-color: var(--luxen-accent, var(--brand-primary));
+        background: color-mix(in srgb, var(--luxen-accent, var(--brand-primary)) 14%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--luxen-accent, var(--brand-primary)) 22%, transparent);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--luxen-focus, var(--brand-primary));
+        outline-offset: 2px;
+    }
+}
+
+.luxen-module-content {
+    display: grid;
+    align-content: start;
+    gap: 1.4rem;
+    min-height: 42rem;
+    padding: clamp(1.6rem, 3vw, 2.8rem);
+    overflow: auto;
+    color: var(--luxen-text, var(--text-prominent));
+    background: var(--luxen-bg, var(--general-section-1));
+    border: 1px solid var(--luxen-border, var(--general-section-2));
+    border-radius: 1.2rem;
+
+    h2 {
+        margin: 0;
+        color: var(--luxen-text, var(--text-prominent));
+        font-size: clamp(2rem, 3vw, 2.8rem);
+        font-weight: 800;
+    }
+
+    p {
+        max-width: 82rem;
+        margin: 0;
+        color: var(--luxen-muted, var(--text-general));
+        font-size: 1.35rem;
+        line-height: 1.65;
+    }
+
+    &__eyebrow {
+        color: var(--luxen-accent-strong, var(--brand-primary));
+        font-size: 1.05rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+    }
+
+    &__note {
+        padding: 1.2rem 1.4rem;
+        border-inline-start: 3px solid var(--luxen-accent, var(--brand-primary));
+        background: var(--luxen-surface-raised, var(--general-section-2));
+        border-radius: 0.5rem;
+    }
+}
+
+.luxen-module-card {
+    display: grid;
+    gap: 1rem;
+    max-width: 88rem;
+    padding: 1.8rem;
+    border: 1px solid var(--luxen-border, var(--general-section-2));
+    border-radius: 1rem;
+    background: var(--luxen-surface, var(--general-main-1));
+
+    h3 {
+        margin: 0;
+        color: var(--luxen-text, var(--text-prominent));
+        font-size: 1.65rem;
+        font-weight: 750;
+    }
+}
+
+.luxen-module-action {
+    justify-self: start;
+    min-height: 4rem;
+    padding: 0.9rem 1.6rem;
+    border: 1px solid var(--luxen-accent, var(--brand-primary));
+    border-radius: 0.7rem;
+    color: #06131e;
+    background: var(--luxen-accent, var(--brand-primary));
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 750;
+    cursor: pointer;
+
+    &:hover {
+        filter: brightness(1.08);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--luxen-focus, var(--brand-primary));
+        outline-offset: 3px;
+    }
+
+    &--secondary {
+        color: var(--luxen-text, var(--text-prominent));
+        background: var(--luxen-surface-raised, var(--general-section-2));
+        border-color: var(--luxen-border, var(--general-section-2));
+    }
+}
+
+.luxen-module-content--analysis {
+    min-height: 0;
+
+    .dashboard__chart-wrapper {
+        min-height: 48rem;
+    }
+}
+
+@media (max-width: 860px) {
+    .luxen-module-nav {
+        margin-bottom: 0.8rem;
+        border-radius: 0;
+    }
+
+    .luxen-module-nav__item {
+        min-height: 4.2rem;
+        padding-inline: 1.1rem;
+    }
+
+    .luxen-module-content {
+        min-height: 35rem;
+        border-radius: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .luxen-module-content {
+        padding: 1.4rem;
+        gap: 1.2rem;
+    }
+
+    .luxen-module-card {
+        padding: 1.4rem;
+    }
+
+    .luxen-module-action {
+        width: 100%;
+        justify-self: stretch;
+    }
+
+    .luxen-module-content--analysis .dashboard__chart-wrapper {
+        min-height: 38rem;
+    }
+}

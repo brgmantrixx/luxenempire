@@ -42,6 +42,7 @@ import RunPanel from '../../components/run-panel';
 import ChartModal from '../chart/chart-modal';
 import Dashboard from '../dashboard';
 import RunStrategy from '../dashboard/run-strategy';
+import LuxenModuleHub from './luxen-module-hub';
 import './main.scss';
 
 const ChartWrapper = lazy(() => import('../chart/chart-wrapper'));
@@ -84,6 +85,13 @@ const AppWrapper = observer(() => {
     const navigate = useNavigate();
     const [left_tab_shadow, setLeftTabShadow] = useState<boolean>(false);
     const [right_tab_shadow, setRightTabShadow] = useState<boolean>(false);
+    const [active_luxen_module, setActiveLuxenModule] = useState('Dashboard');
+
+    // Keep the LUXEN navigation label in sync with the four native Deriv tabs.
+    useEffect(() => {
+        const native_modules = ['Dashboard', 'Bot Builder', 'Charts', 'Tutorials'];
+        if (native_modules[active_tab]) setActiveLuxenModule(native_modules[active_tab]);
+    }, [active_tab]);
 
     // Trade type modal state
     const [tradeTypeModalState, setTradeTypeModalState] = useState(getModalState());
@@ -344,6 +352,8 @@ const AppWrapper = observer(() => {
     const handleTabChange = React.useCallback(
         (tab_index: number) => {
             setActiveTab(tab_index);
+            const native_modules = ['Dashboard', 'Bot Builder', 'Charts', 'Tutorials'];
+            if (native_modules[tab_index]) setActiveLuxenModule(native_modules[tab_index]);
             const el_id = TAB_IDS[tab_index];
             if (el_id) {
                 const el_tab = document.getElementById(el_id);
@@ -355,6 +365,20 @@ const AppWrapper = observer(() => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [active_tab]
     );
+
+    const handleLuxenModuleChange = (module_name: string) => {
+        const native_tab_index: Record<string, number> = {
+            Dashboard: 0,
+            'Bot Builder': 1,
+            Charts: 2,
+            Tutorials: 3,
+        };
+        if (native_tab_index[module_name] !== undefined) {
+            handleTabChange(native_tab_index[module_name]);
+        } else {
+            setActiveLuxenModule(module_name);
+        }
+    };
 
     // [AI]
     const handleLoginGeneration = async () => {
@@ -374,7 +398,22 @@ const AppWrapper = observer(() => {
                         'main__container--active': active_tour && active_tab === DASHBOARD && !isDesktop,
                     })}
                 >
-                    <div>
+                    <div className='luxen-workspace'>
+                        <nav className='luxen-module-nav' aria-label='LUXEN EMPIRE modules'>
+                            {['Dashboard', 'Bot Builder', 'FREE BOT', 'PREMIUM BOT', 'ANALYSIS TOOL', 'MANUAL TRADER', 'PRO EDGE', 'TUTORIALS', 'Charts'].map(module_name => (
+                                <button
+                                    type='button'
+                                    key={module_name}
+                                    className={`luxen-module-nav__item${active_luxen_module === module_name ? ' is-active' : ''}`}
+                                    aria-current={active_luxen_module === module_name ? 'page' : undefined}
+                                    onClick={() => handleLuxenModuleChange(module_name)}
+                                >
+                                    {module_name}
+                                </button>
+                            ))}
+                        </nav>
+                        {['Dashboard', 'Bot Builder', 'Charts', 'Tutorials'].includes(active_luxen_module) ? (
+                        <>
                         {!isDesktop && left_tab_shadow && <span className='tabs-shadow tabs-shadow--left' />}{' '}
                         <Tabs active_index={active_tab} className='main__tabs' onTabItemClick={handleTabChange} top>
                             <div
@@ -454,6 +493,27 @@ const AppWrapper = observer(() => {
                             </div>
                         </Tabs>
                         {!isDesktop && right_tab_shadow && <span className='tabs-shadow tabs-shadow--right' />}{' '}
+                        </>
+                        ) : active_luxen_module === 'ANALYSIS TOOL' ? (
+                            <div className='luxen-module-content luxen-module-content--analysis'>
+                                <div className='luxen-module-content__intro'>
+                                    <span className='luxen-module-content__eyebrow'>LIVE MARKET VIEW</span>
+                                    <h2>Analysis Tool</h2>
+                                    <p>Live Deriv chart with last-digit statistics. This workspace is analysis-only; it does not place trades.</p>
+                                </div>
+                                <Suspense fallback={<ChunkLoader message={localize('Loading live market analysis...')} />}>
+                                    <ChartWrapper show_digits_stats={true} />
+                                </Suspense>
+                            </div>
+                        ) : (
+                            <LuxenModuleHub
+                                moduleName={active_luxen_module}
+                                onOpenStrategyLibrary={() => load_modal.toggleLoadModal()}
+                                onOpenBuilder={() => handleTabChange(1)}
+                                onOpenDashboard={() => handleTabChange(0)}
+                                onOpenTutorials={() => handleTabChange(3)}
+                            />
+                        )}
                     </div>
                 </div>
             </div>
