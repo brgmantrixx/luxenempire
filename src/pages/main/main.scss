@@ -943,3 +943,11 @@
         min-height: 38rem;
     }
 }
+
+
+/* The permanent LUXEN module bar is the only visible navigation row.
+   Keep the original Deriv Tabs component mounted for its native content/state,
+   but hide its duplicate tab-header row. */
+.dc-tabs--main__tabs > .dc-tabs__list--header--main__tabs {
+    display: none;
+}
