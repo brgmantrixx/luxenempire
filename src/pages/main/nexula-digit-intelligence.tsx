@@ -83,7 +83,6 @@ const NexulaDigitIntelligence = () => {
     const [latency, setLatency] = useState<number | null>(null);
     const [tickCounter, setTickCounter] = useState(0);
     const [marketStates, setMarketStates] = useState<Record<string, MarketState>>({});
-    const [activeSymbols, setActiveSymbols] = useState<any[]>([]);
     const [isFullscreen, setIsFullscreen] = useState(false);
     const [feedError, setFeedError] = useState('');
     const socketRef = useRef<WebSocket | null>(null);
@@ -126,7 +125,7 @@ const NexulaDigitIntelligence = () => {
         let socket: WebSocket;
         try {
             socket = new WebSocket(PUBLIC_WS);
-        } catch (error) {
+        } catch {
             setStatus('DISCONNECTED');
             setFeedError('Browser could not create the public Deriv connection.');
             return;
@@ -167,8 +166,7 @@ const NexulaDigitIntelligence = () => {
             }
             if (data.msg_type === 'active_symbols') {
                 const symbols = Array.isArray(data.active_symbols) ? data.active_symbols : [];
-                setActiveSymbols(symbols);
-                const resolved = MARKETS.map(market => ({ market, symbol: resolveSymbol(market, symbols) })).filter(item => item.symbol);
+                    const resolved = MARKETS.map(market => ({ market, symbol: resolveSymbol(market, symbols) })).filter(item => item.symbol);
                 resolved.forEach(({ market, symbol }) => {
                     updateMarket(market.name, current => ({ ...current, symbol, available: true }));
                     socket.send(JSON.stringify({
@@ -197,7 +195,7 @@ const NexulaDigitIntelligence = () => {
                 const symbol = String(data.tick.symbol || data.echo_req?.ticks || '');
                 const target = marketName || MARKETS.find(market => marketStatesRef.current[market.name]?.symbol === symbol)?.name;
                 if (!target || pausedRef.current) return;
-                const nextTick = makeTick(Number(data.tick.quote), Number(data.tick.epoch), data.tick.pip_size);
+                const nextTick = makeTick(Number(data.tick.quote), Number(data.tick.epoch), data.tick.pip_size ?? data.pip_size);
                 updateMarket(target, current => ({ ...current, ticks: [...current.ticks, nextTick].slice(-2000) }));
                 if (target === selectedMarketRef.current) setTickCounter(count => count + 1);
             }
