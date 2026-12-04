@@ -67,7 +67,7 @@ const rankFor = (digit: number, ranked: { digit: number; count: number }[]) => {
 };
 
 const resolveSymbol = (market: Market, activeSymbols: any[]) => {
-    const normalize = (value: string) => value.toLowerCase().replace(/\\s+index/g, '').replace(/\\s+/g, ' ').trim();
+    const normalize = (value: string) => value.toLowerCase().replace(/\s+index/g, '').replace(/\s+/g, ' ').trim();
     const aliases = market.aliases.map(normalize);
     const match = activeSymbols.find(item => {
         const labels = [item.display_name, item.market_display_name, item.submarket_display_name]
