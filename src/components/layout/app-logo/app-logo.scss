@@ -6,9 +6,19 @@
         display: flex;
         align-items: center;
         text-decoration: none;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+
+        &:focus-visible {
+            outline: 2px solid var(--brand-primary, #00a9d6);
+            outline-offset: 4px;
+            border-radius: 6px;
+        }
     }
 
-    // Logo + app name mark (shared by the header and the mobile drawer).
     &__logo-mark {
         display: flex;
         align-items: center;
@@ -21,24 +31,25 @@
         object-fit: contain;
     }
 
-    // Letter-badge fallback shown when no logo file/data URL is available.
     &__logo-badge {
         display: flex;
         align-items: center;
         justify-content: center;
         flex: none;
         border-radius: 0.8rem;
-        background: color-mix(in srgb, var(--brand-primary, var(--text-general)) 10%, transparent);
-        color: var(--brand-primary, var(--text-general));
-        font-weight: 700;
+        background: #07364a;
+        color: #ffffff;
+        border: 1px solid #00c9f2;
+        box-shadow: 0 0 12px rgba(0, 201, 242, 0.28);
+        font-weight: 800;
         font-size: 1.4rem;
         line-height: 1;
     }
 
     &__logo-text {
         margin-left: 1.2rem;
-        color: var(--text-general);
-        font-weight: 600;
+        color: var(--text-prominent, #172334);
+        font-weight: 700;
         font-size: 1.8rem;
         white-space: nowrap;
         overflow: hidden;
@@ -46,24 +57,190 @@
         max-width: 220px;
     }
 
-    // On mobile the mark sits next to the hamburger and the account section, so
-    // tighten the padding and show the logo only — the app name is desktop-only
-    // here to avoid crowding. (The mobile drawer header still shows the name.)
     &--mobile {
         .app-header__logo {
             padding-inline-start: 0.8rem;
             padding-inline-end: 0.8rem;
         }
-
         .app-header__logo-text {
             display: none;
         }
     }
 }
 
-// The same mark inside the mobile drawer header shows the app name (the header's
-// --mobile rule hides it, but the drawer has room) and can use the full available width.
 .mobile-menu__header .app-header__logo-text {
     display: block;
     max-width: 180px;
+}
+
+/* Appearance picker opened from the LUXEN logo at the top-left. */
+.luxen-theme-picker__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 7.2rem 1.6rem 2rem;
+    background: rgba(3, 8, 16, 0.58);
+}
+
+.luxen-theme-picker {
+    width: min(42rem, calc(100vw - 3.2rem));
+    padding: 2rem;
+    color: #f4f8ff;
+    background: #0d1727;
+    border: 1px solid #3b5874;
+    border-radius: 1.4rem;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.38);
+}
+
+.luxen-theme-picker__heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.2rem;
+
+    h2 {
+        margin: 0 0 0.5rem;
+        color: #ffffff;
+        font-size: 1.8rem;
+        font-weight: 750;
+    }
+
+    p {
+        margin: 0;
+        color: #c4d2e2;
+        font-size: 1.2rem;
+        line-height: 1.5;
+    }
+
+    .luxen-theme-picker__eyebrow {
+        margin-bottom: 0.5rem;
+        color: #59eaff;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+    }
+}
+
+.luxen-theme-picker__close {
+    flex: none;
+    width: 3.2rem;
+    height: 3.2rem;
+    border: 1px solid #52677e;
+    border-radius: 0.7rem;
+    color: #ffffff;
+    background: #1b2a3e;
+    font-size: 2rem;
+    cursor: pointer;
+}
+
+.luxen-theme-picker__choices {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.8rem;
+}
+
+.luxen-theme-choice {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    width: 100%;
+    padding: 1.2rem;
+    text-align: left;
+    border: 2px solid #52677e;
+    border-radius: 1rem;
+    cursor: pointer;
+
+    &--dark {
+        color: #f4f8ff;
+        background: #111f32;
+    }
+
+    &--light {
+        color: #172334;
+        background: #f5f7fa;
+    }
+
+    &.is-selected {
+        border-color: #00c9f2;
+        box-shadow: 0 0 0 2px rgba(0, 201, 242, 0.18);
+    }
+
+    &:focus-visible {
+        outline: 3px solid #59eaff;
+        outline-offset: 3px;
+    }
+}
+
+.luxen-theme-choice__preview {
+    display: grid;
+    flex: none;
+    gap: 0.3rem;
+    width: 5rem;
+    height: 3.8rem;
+    padding: 0.5rem;
+    border-radius: 0.6rem;
+
+    span {
+        display: block;
+        width: 100%;
+        border-radius: 0.2rem;
+    }
+
+    &--dark {
+        background: #07111f;
+        border: 1px solid #52677e;
+        span { background: #35dff5; }
+        span:nth-child(2) { width: 72%; background: #9b7cff; }
+        span:nth-child(3) { width: 86%; background: #f4f8ff; }
+    }
+
+    &--light {
+        background: #ffffff;
+        border: 1px solid #aab7c6;
+        span { background: #006f9f; }
+        span:nth-child(2) { width: 72%; background: #6650b8; }
+        span:nth-child(3) { width: 86%; background: #172334; }
+    }
+}
+
+.luxen-theme-choice__copy {
+    display: grid;
+    flex: 1;
+    gap: 0.3rem;
+
+    strong {
+        font-size: 1.35rem;
+        font-weight: 750;
+    }
+
+    small {
+        color: inherit;
+        opacity: 0.88;
+        font-size: 1.1rem;
+        line-height: 1.4;
+    }
+}
+
+.luxen-theme-choice__check {
+    flex: none;
+    color: #00c9f2;
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+@media (max-width: 600px) {
+    .luxen-theme-picker__backdrop {
+        padding: 6.4rem 1rem 1rem;
+    }
+    .luxen-theme-picker {
+        width: 100%;
+        padding: 1.5rem;
+    }
+    .luxen-theme-choice {
+        gap: 0.8rem;
+        padding: 1rem;
+    }
 }
