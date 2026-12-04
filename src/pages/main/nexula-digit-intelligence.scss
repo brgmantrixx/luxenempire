@@ -285,3 +285,37 @@
 @media (prefers-reduced-motion: reduce) {
     .nexula-digit-tape > span { animation: none; }
 }
+
+
+/* All-market scanner coverage monitor */
+.nexula-scanner { display: flex; flex-direction: column; }
+.nexula-scanner .nexula-alert-list { flex: 1 1 auto; min-height: 5rem; max-height: 12rem; }
+.nexula-market-coverage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+    max-height: 11rem;
+    overflow-y: auto;
+    padding: 0.15rem 0.25rem 0.4rem 0;
+    scrollbar-width: thin;
+}
+.nexula-market-coverage-row {
+    min-width: 0;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid rgba(155, 137, 193, 0.2);
+    border-radius: 0.55rem;
+    background: rgba(5, 7, 17, 0.62);
+}
+.nexula-market-coverage-top { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
+.nexula-market-coverage-top strong { min-width: 0; overflow: hidden; color: #e8e2f5; font-size: 0.82rem; text-overflow: ellipsis; white-space: nowrap; }
+.nexula-market-coverage-top span { flex: 0 0 auto; color: #aaa4bf; font-size: 0.68rem; font-weight: 900; letter-spacing: 0.05em; }
+.nexula-market-progress { height: 0.28rem; margin: 0.42rem 0 0.3rem; overflow: hidden; border-radius: 1rem; background: rgba(255,255,255,0.08); }
+.nexula-market-progress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7b4bd0, var(--nexula-gold)); transition: width 180ms ease; }
+.nexula-market-coverage-row.coverage-ready .nexula-market-coverage-top span { color: var(--nexula-green); }
+.nexula-market-coverage-row.coverage-unavailable .nexula-market-coverage-top span { color: var(--nexula-red); }
+.nexula-market-coverage-row.coverage-collecting .nexula-market-coverage-top span { color: var(--nexula-gold); }
+.nexula-market-coverage-row small { display: block; overflow: hidden; color: #89879f; font-size: 0.68rem; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) {
+    .nexula-market-coverage { grid-template-columns: minmax(0, 1fr); max-height: 18rem; }
+    .nexula-scanner .nexula-alert-list { max-height: 18rem; }
+}
