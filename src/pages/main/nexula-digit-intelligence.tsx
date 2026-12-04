@@ -3,7 +3,7 @@ import './nexula-digit-intelligence.scss';
 
 type Market = { name: string; aliases: string[]; fallback: string };
 type Tick = { epoch: number; quote: number; digit: number; displayQuote: string };
-type MarketState = { symbol: string; ticks: Tick[]; available: boolean };
+type MarketState = { symbol: string; ticks: Tick[]; available: boolean; precision?: number };
 type Alert = { market: string; symbol: string; direction: 'OVER 2' | 'UNDER 7'; confidence: number; entry: number; greenDigit: number };
 
 const PUBLIC_WS = 'wss://api.derivws.com/trading/v1/options/ws/public';
@@ -66,16 +66,25 @@ const rankFor = (digit: number, ranked: { digit: number; count: number }[]) => {
     return 'rank-normal';
 };
 
+const normalizeMarketLabel = (value: string) =>
+    value.toLowerCase().replace(/\s+index/g, '').replace(/\s+/g, ' ').trim();
+
 const resolveSymbol = (market: Market, activeSymbols: any[]) => {
-    const normalize = (value: string) => value.toLowerCase().replace(/\s+index/g, '').replace(/\s+/g, ' ').trim();
-    const aliases = market.aliases.map(normalize);
+    const aliases = market.aliases.map(normalizeMarketLabel);
     const match = activeSymbols.find(item => {
         const labels = [item.display_name, item.market_display_name, item.submarket_display_name]
             .filter(Boolean)
-            .map((value: string) => normalize(String(value)));
-        return labels.some((label: string) => aliases.includes(label));
+            .map((value: string) => normalizeMarketLabel(String(value)));
+        return labels.some((label: string) => aliases.includes(label)) || item.symbol === market.fallback;
     });
     return match?.symbol || '';
+};
+
+const getMarketPrecision = (item: any): number | undefined => {
+    if (Number.isInteger(item?.pip_size) && item.pip_size >= 0 && item.pip_size <= 10) return item.pip_size;
+    const pip = Number(item?.pip);
+    if (pip > 0 && pip < 1) return Math.max(0, Math.min(10, Math.round(-Math.log10(pip))));
+    return undefined;
 };
 
 const NexulaDigitIntelligence = () => {
@@ -139,7 +148,7 @@ const NexulaDigitIntelligence = () => {
         socket.onopen = () => {
             setStatus('CONNECTED');
             lastMessageAtRef.current = Date.now();
-            socket.send(JSON.stringify({ active_symbols: 'brief', req_id: 1 }));
+            socket.send(JSON.stringify({ active_symbols: 'full', req_id: 1 }));
             if (heartbeatRef.current) clearInterval(heartbeatRef.current);
             heartbeatRef.current = setInterval(() => {
                 if (socket.readyState === WebSocket.OPEN) {
@@ -169,9 +178,17 @@ const NexulaDigitIntelligence = () => {
             }
             if (data.msg_type === 'active_symbols') {
                 const symbols = Array.isArray(data.active_symbols) ? data.active_symbols : [];
-                    const resolved = MARKETS.map(market => ({ market, symbol: resolveSymbol(market, symbols) })).filter(item => item.symbol);
-                resolved.forEach(({ market, symbol }) => {
-                    updateMarket(market.name, current => ({ ...current, symbol, available: true }));
+                if (!symbols.length) {
+                    setFeedError('Deriv connected, but returned an empty active-symbol list. The instrument feed cannot be started.');
+                    return;
+                }
+                const resolved = MARKETS.map(market => {
+                    const symbol = resolveSymbol(market, symbols);
+                    const metadata = symbols.find((item: any) => item.symbol === symbol);
+                    return { market, symbol, precision: getMarketPrecision(metadata) };
+                }).filter(item => item.symbol);
+                resolved.forEach(({ market, symbol, precision }) => {
+                    updateMarket(market.name, current => ({ ...current, symbol, precision, available: true }));
                     socket.send(JSON.stringify({
                         ticks_history: symbol, count: 1000, end: 'latest', style: 'ticks', req_id: 100 + MARKETS.findIndex(item => item.name === market.name),
                     }));
@@ -182,14 +199,14 @@ const NexulaDigitIntelligence = () => {
                 });
                 return;
             }
-            const requestId = data.echo_req?.req_id;
+            const requestId = data.echo_req?.req_id ?? data.req_id;
             const marketIndex = typeof requestId === 'number'
                 ? (requestId >= 500 ? requestId - 500 : requestId >= 100 ? requestId - 100 : -1)
                 : -1;
             const marketName = marketIndex >= 0 && marketIndex < MARKETS.length ? MARKETS[marketIndex].name : '';
             if (data.msg_type === 'history' && marketName && data.history?.prices && data.history?.times) {
                 const historyTicks = data.history.prices.map((price: number, index: number) =>
-                    makeTick(Number(price), Number(data.history.times[index]), data.pip_size)
+                    makeTick(Number(price), Number(data.history.times[index]), data.pip_size ?? marketStatesRef.current[marketName]?.precision)
                 );
                 updateMarket(marketName, current => ({ ...current, ticks: historyTicks.slice(-2000) }));
                 return;
@@ -198,19 +215,24 @@ const NexulaDigitIntelligence = () => {
                 const symbol = String(data.tick.symbol || data.echo_req?.ticks || '');
                 const target = marketName || MARKETS.find(market => marketStatesRef.current[market.name]?.symbol === symbol)?.name;
                 if (!target || pausedRef.current) return;
-                const nextTick = makeTick(Number(data.tick.quote), Number(data.tick.epoch), data.tick.pip_size ?? data.pip_size);
+                const nextTick = makeTick(
+                    Number(data.tick.quote),
+                    Number(data.tick.epoch),
+                    data.tick.pip_size ?? data.pip_size ?? marketStatesRef.current[target]?.precision
+                );
                 updateMarket(target, current => ({ ...current, ticks: [...current.ticks, nextTick].slice(-2000) }));
                 if (target === selectedMarketRef.current) setTickCounter(count => count + 1);
             }
         };
 
         socket.onerror = () => {
-            setFeedError('Public market-data connection error. Reconnecting automatically.');
+            setFeedError('Deriv public market-data WebSocket error. Check the network or browser connection; automatic reconnection will continue.');
         };
         socket.onclose = () => {
             if (heartbeatRef.current) clearInterval(heartbeatRef.current);
             if (watchdogRef.current) clearInterval(watchdogRef.current);
             setStatus('DISCONNECTED');
+            if (mountedRef.current) setFeedError(previous => previous || 'Deriv public feed disconnected. Reconnecting automatically.');
             if (!mountedRef.current) return;
             const delay = Math.min(30000, 1000 * Math.pow(2, reconnectRef.current));
             reconnectRef.current += 1;
