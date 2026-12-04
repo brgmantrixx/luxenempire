@@ -84,7 +84,6 @@ const NexulaDigitIntelligence = () => {
     const [tickCounter, setTickCounter] = useState(0);
     const [marketStates, setMarketStates] = useState<Record<string, MarketState>>({});
     const [activeSymbols, setActiveSymbols] = useState<any[]>([]);
-    const [lastMessageAt, setLastMessageAt] = useState(0);
     const [isFullscreen, setIsFullscreen] = useState(false);
     const [feedError, setFeedError] = useState('');
     const socketRef = useRef<WebSocket | null>(null);
@@ -155,7 +154,7 @@ const NexulaDigitIntelligence = () => {
         };
 
         socket.onmessage = event => {
-            setLastMessageAt(Date.now());
+            lastMessageAtRef.current = Date.now();
             let data: any;
             try { data = JSON.parse(event.data); } catch { return; }
             if (data.msg_type === 'ping' || data.ping) {
