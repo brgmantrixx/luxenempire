@@ -96,8 +96,11 @@ const NexulaDigitIntelligence = () => {
     const pausedRef = useRef(false);
     const marketStatesRef = useRef<Record<string, MarketState>>({});
     const mountedRef = useRef(true);
+    const lastMessageAtRef = useRef(0);
+    const selectedMarketRef = useRef(selectedMarket);
 
     useEffect(() => { pausedRef.current = paused; }, [paused]);
+    useEffect(() => { selectedMarketRef.current = selectedMarket; }, [selectedMarket]);
     useEffect(() => { marketStatesRef.current = marketStates; }, [marketStates]);
 
     const selected = marketStates[selectedMarket];
@@ -134,7 +137,7 @@ const NexulaDigitIntelligence = () => {
         socket.onopen = () => {
             reconnectRef.current = 0;
             setStatus('CONNECTED');
-            setLastMessageAt(Date.now());
+            lastMessageAtRef.current = Date.now();
             socket.send(JSON.stringify({ active_symbols: 'brief', req_id: 1 }));
             if (heartbeatRef.current) clearInterval(heartbeatRef.current);
             heartbeatRef.current = setInterval(() => {
@@ -145,7 +148,7 @@ const NexulaDigitIntelligence = () => {
             }, 15000);
             if (watchdogRef.current) clearInterval(watchdogRef.current);
             watchdogRef.current = setInterval(() => {
-                if (socket.readyState === WebSocket.OPEN && Date.now() - (lastMessageAt || Date.now()) > 35000) {
+                if (socket.readyState === WebSocket.OPEN && Date.now() - (lastMessageAtRef.current || Date.now()) > 35000) {
                     socket.close();
                 }
             }, 5000);
@@ -197,7 +200,7 @@ const NexulaDigitIntelligence = () => {
                 if (!target || pausedRef.current) return;
                 const nextTick = makeTick(Number(data.tick.quote), Number(data.tick.epoch), data.tick.pip_size);
                 updateMarket(target, current => ({ ...current, ticks: [...current.ticks, nextTick].slice(-2000) }));
-                if (target === selectedMarket) setTickCounter(count => count + 1);
+                if (target === selectedMarketRef.current) setTickCounter(count => count + 1);
             }
         };
 
@@ -214,7 +217,7 @@ const NexulaDigitIntelligence = () => {
             if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
             reconnectTimerRef.current = setTimeout(connect, delay);
         };
-    }, [lastMessageAt, selectedMarket, updateMarket]);
+    }, [updateMarket]);
 
     useEffect(() => {
         mountedRef.current = true;
