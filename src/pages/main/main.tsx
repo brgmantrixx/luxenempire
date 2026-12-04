@@ -152,40 +152,35 @@ const AppWrapper = observer(() => {
         resetUrlParamProcessing();
     }, [location.search]);
 
+    // Standalone LUXEN workspaces unmount the original Deriv tabs. Only observe
+    // tab elements while they exist, and clean up observers when switching modules.
     React.useEffect(() => {
+        if (typeof window.IntersectionObserver === 'undefined') return;
+
         const el_dashboard = document.getElementById('id-dbot-dashboard');
         const el_tutorial = document.getElementById('id-tutorials');
 
-        const observer_dashboard = new window.IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setLeftTabShadow(false);
-                    return;
-                }
-                setLeftTabShadow(true);
-            },
-            {
-                root: null,
-                threshold: 0.5, // set offset 0.1 means trigger if atleast 10% of element in viewport
-            }
-        );
+        const observer_dashboard = el_dashboard
+            ? new window.IntersectionObserver(
+                  ([entry]) => setLeftTabShadow(!entry.isIntersecting),
+                  { root: null, threshold: 0.5 }
+              )
+            : null;
+        const observer_tutorial = el_tutorial
+            ? new window.IntersectionObserver(
+                  ([entry]) => setRightTabShadow(!entry.isIntersecting),
+                  { root: null, threshold: 0.5 }
+              )
+            : null;
 
-        const observer_tutorial = new window.IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setRightTabShadow(false);
-                    return;
-                }
-                setRightTabShadow(true);
-            },
-            {
-                root: null,
-                threshold: 0.5, // set offset 0.1 means trigger if atleast 10% of element in viewport
-            }
-        );
-        observer_dashboard.observe(el_dashboard);
-        observer_tutorial.observe(el_tutorial);
-    });
+        if (el_dashboard) observer_dashboard?.observe(el_dashboard);
+        if (el_tutorial) observer_tutorial?.observe(el_tutorial);
+
+        return () => {
+            observer_dashboard?.disconnect();
+            observer_tutorial?.disconnect();
+        };
+    }, [active_luxen_module]);
 
     React.useEffect(() => {
         if (connectionStatus !== CONNECTION_STATUS.OPENED) {
