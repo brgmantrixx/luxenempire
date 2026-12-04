@@ -23,6 +23,7 @@ import BotStopped from '../components/bot-stopped';
 import BotBuilder from '../pages/bot-builder';
 import Main from '../pages/main';
 import './app.scss';
+import './luxen-empire-neon.scss';
 import '../components/bot-notification/bot-notification.scss';
 
 // App Builder live-preview branding listener. Mounted only in the preview deployment
