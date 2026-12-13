@@ -498,7 +498,6 @@ const AppWrapper = observer(() => {
                                 moduleName={active_luxen_module}
                                 onOpenStrategyLibrary={() => load_modal.toggleLoadModal()}
                                 onOpenBuilder={() => handleTabChange(1)}
-                                onOpenDashboard={() => handleTabChange(0)}
                                 onOpenTutorials={() => handleTabChange(3)}
                             />
                         )}
