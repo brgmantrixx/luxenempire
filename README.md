@@ -4,6 +4,12 @@ A self-hosted, visual trading-bot builder on the Deriv WebSocket API. Drag-and-d
 strategy building with Blockly, an interactive SmartCharts chart, automated strategy
 execution, and dashboard/tutorials.
 
+The **Manual Trader** module adds one-off trades alongside the existing Bot Builder.
+It defaults to R_100 Rise (CALL), a 1-unit stake, and a 1-minute duration; market,
+direction, stake, and duration are editable. It requests a live Deriv proposal first
+and only purchases after the user reviews and confirms the quote. Trades use the
+currently selected Deriv account and can risk the stake.
+
 > **Note:** Unlike the other templates in this repo (Rise/Fall, Accumulators, Digits)
 > which are **Next.js** apps, the bot is a **[Rsbuild](https://rsbuild.dev) + React
 > Router** single-page app. The commands, build output, and environment variables

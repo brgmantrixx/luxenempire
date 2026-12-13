@@ -1,10 +1,10 @@
 import React from 'react';
+import ManualTrader from './manual-trader';
 
 type LuxenModuleHubProps = {
     moduleName: string;
     onOpenStrategyLibrary: () => void;
     onOpenBuilder: () => void;
-    onOpenDashboard: () => void;
     onOpenTutorials: () => void;
 };
 
@@ -22,7 +22,6 @@ const LuxenModuleHub = ({
     moduleName,
     onOpenStrategyLibrary,
     onOpenBuilder,
-    onOpenDashboard,
     onOpenTutorials,
 }: LuxenModuleHubProps) => {
     if (moduleName === 'FREE BOT') {
@@ -61,19 +60,7 @@ const LuxenModuleHub = ({
     }
 
     if (moduleName === 'MANUAL TRADER') {
-        return (
-            <section className='luxen-module-content'>
-                <span className='luxen-module-content__eyebrow'>DERIV EXECUTION WORKSPACE</span>
-                <h2>MANUAL TRADER</h2>
-                <div className='luxen-module-card'>
-                    <h3>Manual order interface</h3>
-                    <p>A standalone manual contract-entry and order-management interface is not present in the current repository. The existing authenticated Deriv connection and bot execution controls remain untouched.</p>
-                    <ModuleAction label='Open existing trading workspace' onClick={onOpenBuilder} />
-                    <ModuleAction label='View Dashboard' onClick={onOpenDashboard} secondary />
-                </div>
-                <p className='luxen-module-content__note'>No simulated orders are shown as real Deriv trades. Manual order placement requires its own verified proposal, buy, contract-monitoring and error-handling integration.</p>
-            </section>
-        );
+        return <ManualTrader />;
     }
 
     if (moduleName === 'PRO EDGE') {
