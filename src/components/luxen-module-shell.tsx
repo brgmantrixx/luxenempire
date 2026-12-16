@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import AnalysisTool from './analysis-tool';
+import useThemeSwitcher from '@/hooks/useThemeSwitcher';
 import { useStore } from '@/hooks/useStore';
 import './luxen-module-shell.scss';
 
@@ -53,7 +55,7 @@ const ModuleLanding = ({ module, onOpenBuilder }: { module: ModuleId; onOpenBuil
                         ['Over / Under', 'Review digit thresholds and recent market behaviour.'],
                     ],
                     action: 'Open Bot Builder',
-                    note: 'This module is an analysis workspace shell. It does not display fabricated live prices or signals; the analysis feed and calculations must be connected to the Deriv stream before being presented as live.',
+                    note: 'Live tick observations and historical digit frequencies are displayed in the Analysis Tool workspace below. Statistics are descriptive only, not trade recommendations.',
                 };
             case 'bulk-trader':
                 return {
@@ -107,6 +109,7 @@ const ModuleLanding = ({ module, onOpenBuilder }: { module: ModuleId; onOpenBuil
 
 const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
     const { dashboard } = useStore();
+    const { is_dark_mode_on, setTheme } = useThemeSwitcher();
     const [activeModule, setActiveModule] = useState<ModuleId>(() =>
         window.location.hash.includes('bot_builder') ? 'bot-builder' : 'dashboard'
     );
@@ -124,12 +127,13 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
 
     return (
         <div className='luxen-shell' data-active-module={activeModule}>
+            <div className='luxen-sticky-header'>
             <header className='luxen-brandbar'>
                 <div className='luxen-brand-lockup'>
                     <span className='luxen-brand-symbol'>L</span>
                     <div><strong>LUXEN <em>TRADES</em></strong><small>SMARTER TRADING WORKSPACE</small></div>
                 </div>
-                <div className='luxen-brand-meta'><span className='luxen-live-dot' /> DERIV PLATFORM <b>●</b> RESPONSIVE WORKSPACE</div>
+                <div className='luxen-brand-meta'><span className='luxen-live-dot' /> DERIV PLATFORM <b>●</b> RESPONSIVE WORKSPACE <button className='luxen-theme-toggle' type='button' aria-label='Toggle appearance' onClick={() => setTheme(is_dark_mode_on ? 'light' : 'dark')}>{is_dark_mode_on ? '☼' : '☾'}</button></div>
             </header>
             <nav className='luxen-module-nav' aria-label='LUXEN TRADES modules'>
                 {MODULES.map(item => (
@@ -146,13 +150,16 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                     </button>
                 ))}
             </nav>
+            </div>
             <div className='luxen-workspace-content'>
                 <div className='luxen-native-workspace' hidden={activeModule !== 'dashboard' && activeModule !== 'bot-builder'}>
                     {children}
                 </div>
-                {activeModule !== 'dashboard' && activeModule !== 'bot-builder' && (
+                {activeModule === 'analysis-tool' ? (
+                    <AnalysisTool />
+                ) : activeModule !== 'dashboard' && activeModule !== 'bot-builder' ? (
                     <ModuleLanding module={activeModule} onOpenBuilder={openBuilder} />
-                )}
+                ) : null}
             </div>
         </div>
     );
