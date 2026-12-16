@@ -1,10 +1,11 @@
+.app-header__logo { display: none !important; }
 .luxen-shell {
     --luxen-bg: #061020;
     --luxen-panel: #0b1b32;
     --luxen-panel-2: #102542;
     --luxen-line: rgba(80, 145, 220, .22);
-    --luxen-blue: #20a8ff;
-    --luxen-cyan: #21e0dc;
+    --luxen-blue: #16b8d5;
+    --luxen-cyan: #24e7e2;
     --luxen-text: #eaf4ff;
     --luxen-muted: #8da6c4;
     width: 100%;
@@ -13,6 +14,7 @@
     background: var(--luxen-bg);
     border-top: 1px solid rgba(53, 134, 214, .24);
 }
+.luxen-sticky-header { position: sticky; top: 0; z-index: 9999; isolation: isolate; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
 .luxen-brandbar {
     min-height: 66px;
     padding: 12px clamp(14px, 2.5vw, 34px);
@@ -20,25 +22,26 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    background: linear-gradient(100deg, #071326 0%, #0b1d37 55%, #08162a 100%);
-    border-bottom: 1px solid var(--luxen-line);
+    background: linear-gradient(100deg, #041a27 0%, #063346 55%, #041c2a 100%);
+    border-bottom: 1px solid rgba(36,231,226,.34);
 }
 .luxen-brand-lockup { display: flex; align-items: center; gap: 12px; }
 .luxen-brand-symbol {
     width: 40px; height: 40px; display: grid; place-items: center; border-radius: 11px;
     color: #061020; font-size: 25px; font-weight: 900; font-style: italic;
     background: linear-gradient(135deg, var(--luxen-cyan), var(--luxen-blue));
-    box-shadow: 0 0 24px rgba(32, 168, 255, .24);
+    box-shadow: 0 0 24px rgba(36, 231, 226, .35);
 }
 .luxen-brand-lockup strong { display: block; letter-spacing: .13em; font-size: 17px; color: #f3f8ff; }
 .luxen-brand-lockup em { color: var(--luxen-cyan); font-style: normal; }
 .luxen-brand-lockup small { display: block; margin-top: 3px; color: #7794b7; letter-spacing: .18em; font-size: 8px; }
 .luxen-brand-meta { display: flex; align-items: center; gap: 9px; color: #9bb2cf; font-size: 9px; letter-spacing: .12em; }
 .luxen-brand-meta b { color: #36577b; font-size: 8px; }
+.luxen-theme-toggle { width:28px; height:28px; margin-left:8px; border:1px solid rgba(36,231,226,.35); border-radius:50%; background:rgba(36,231,226,.08); color:var(--luxen-cyan); cursor:pointer; font-size:15px; }
 .luxen-live-dot, .luxen-module-status i { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #2ce2a2; box-shadow: 0 0 10px #2ce2a2; }
 .luxen-module-nav {
     display: flex; align-items: stretch; gap: 5px; padding: 0 clamp(10px, 2vw, 28px);
-    overflow-x: auto; scrollbar-width: thin; background: #09172a; border-bottom: 1px solid var(--luxen-line);
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; background: #061b2a; border-bottom: 1px solid rgba(36,231,226,.32);
 }
 .luxen-module-nav button {
     flex: 0 0 auto; min-height: 54px; padding: 0 17px; display: inline-flex; align-items: center; gap: 9px;
@@ -46,7 +49,7 @@
     font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; transition: color .18s, background .18s, border-color .18s;
 }
 .luxen-module-nav button:hover { color: #fff; background: rgba(40, 137, 220, .08); }
-.luxen-module-nav button.is-active { color: #f5fbff; border-bottom-color: var(--luxen-cyan); background: linear-gradient(0deg, rgba(32, 168, 255, .12), transparent); }
+.luxen-module-nav button.is-active { color: #f5fbff; border-bottom-color: var(--luxen-cyan); background: linear-gradient(0deg, rgba(36, 231, 226, .16), transparent); }
 .luxen-nav-icon { color: var(--luxen-cyan); font-size: 17px; line-height: 1; }
 .luxen-workspace-content { min-height: 520px; background: radial-gradient(ellipse at 50% 0%, rgba(23, 91, 156, .16), transparent 56%), #061020; }
 .luxen-native-workspace { min-width: 0; }
@@ -70,7 +73,9 @@
 .luxen-primary-action { margin-top: 22px; padding: 12px 17px; border: 0; border-radius: 7px; color: #03121f; background: linear-gradient(100deg, var(--luxen-cyan), var(--luxen-blue)); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 24px rgba(32,168,255,.16); }
 .luxen-primary-action span { margin-left: 9px; font-size: 15px; }
 @media (max-width: 760px) {
-    .luxen-brandbar { min-height: 58px; }
+    .luxen-brandbar { min-height: 58px; padding-inline:12px; }
+    .luxen-brand-lockup strong { font-size:15px; }
+    .luxen-brand-symbol { width:36px; height:36px; }
     .luxen-brand-meta { display: none; }
     .luxen-module-nav { padding: 0 7px; }
     .luxen-module-nav button { min-height: 49px; padding: 0 12px; font-size: 11px; }
