@@ -123,6 +123,10 @@ const AnalysisTool = () => {
     const modePercent = visibleTicks.length ? (modeStats / visibleTicks.length) * 100 : 0;
     const most = ranked[0];
     const least = ranked[ranked.length - 1];
+    const rankClass = (digit: number) => {
+        const rank = ranked.findIndex(item => item.digit === digit);
+        return rank === 0 ? 'most' : rank === 1 ? 'second' : rank === 8 ? 'second-least' : rank === 9 ? 'least' : '';
+    };
 
     const stopFeed = async () => {
         pausedRef.current = true;
@@ -132,6 +136,7 @@ const AnalysisTool = () => {
     const startFeed = async () => {
         pausedRef.current = false;
         setIsPaused(false);
+        setStatus('CONNECTED');
     };
 
     return (
@@ -205,7 +210,7 @@ const AnalysisTool = () => {
                     <div className='lat-panel-heading'><h2>LAST 30 DIGITS</h2><span>NEWEST FIRST</span></div>
                     <div className='lat-recent-grid'>
                         {recent.map((tick, index) => <div className='lat-recent-item' key={tick.epoch + '-' + index}>
-                            <span className={'lat-mini-ball ' + (tick.digit === 3 ? 'most' : tick.digit === 6 ? 'second' : tick.digit === 4 ? 'second-least' : tick.digit === 8 ? 'least' : '')}>{tick.digit}</span>
+                            <span className={'lat-mini-ball ' + rankClass(tick.digit)}>{tick.digit}</span>
                             <small>{clock(tick.epoch)}</small>
                         </div>)}
                     </div>
