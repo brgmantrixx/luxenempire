@@ -71,6 +71,7 @@ const AnalysisTool = () => {
             const subscriptionId = response?.subscription?.id;
             if (!subscriptionId) throw new Error('Deriv did not return a tick subscription ID');
             setStatus('CONNECTED');
+            pausedRef.current = false;
             setIsPaused(false);
             return subscriptionId as string;
         } catch (e) {
@@ -99,7 +100,10 @@ const AnalysisTool = () => {
                 digit: digitFromQuote(quote, pipSize),
             }].slice(-1000));
         });
-        connect().then(id => { subscriptionId = id; });
+        connect().then(id => {
+            if (!mounted && id && api_base.api) api_base.api.send({ forget: id }).catch(() => undefined);
+            else subscriptionId = id;
+        });
         return () => {
             mounted = false;
             messageSubscription?.unsubscribe?.();
