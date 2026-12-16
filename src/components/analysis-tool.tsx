@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api_base } from '@/external/bot-skeleton';
 import './analysis-tool.scss';
 
@@ -35,6 +35,8 @@ const AnalysisTool = () => {
     const [error, setError] = useState('');
     const [isPaused, setIsPaused] = useState(false);
     const [windowSize, setWindowSize] = useState(1000);
+    const [feedNonce, setFeedNonce] = useState(0);
+    const pausedRef = useRef(false);
 
     const connect = useCallback(async () => {
         const api = api_base.api;
@@ -54,7 +56,7 @@ const AnalysisTool = () => {
             });
             if (response?.error) throw new Error(response.error.message || 'Unable to retrieve tick history');
             const history = response?.history;
-            if (history?.prices && history?. times) {
+            if (history?.prices && history?.times) {
                 const pipSize = Number(response?.pip_size ?? 2);
                 const initial: Tick[] = history.prices.map((price: number, index: number) => ({
                     quote: Number(price),
@@ -84,7 +86,7 @@ const AnalysisTool = () => {
             return;
         }
         const messageSubscription = api.onMessage().subscribe(({ data }: any) => {
-            if (!mounted || isPaused || data?.msg_type !== 'tick' || data?.tick?.symbol !== symbol) return;
+            if (!mounted || pausedRef.current || data?.msg_type !== 'tick' || data?.tick?.symbol !== symbol) return;
             const tick = data.tick;
             const quote = Number(tick.quote);
             const pipSize = Number(tick.pip_size ?? 2);
@@ -100,7 +102,7 @@ const AnalysisTool = () => {
             messageSubscription?.unsubscribe?.();
             if (subscriptionId && api_base.api) api_base.api.send({ forget: subscriptionId }).catch(() => undefined);
         };
-    }, [symbol, connect, isPaused]);
+    }, [symbol, connect, feedNonce]);
 
     const visibleTicks = useMemo(() => ticks.slice(-windowSize), [ticks, windowSize]);
     const frequencies = useMemo(() => Array.from({ length: 10 }, (_, digit) => {
@@ -120,10 +122,12 @@ const AnalysisTool = () => {
     const least = ranked[ranked.length - 1];
 
     const stopFeed = async () => {
+        pausedRef.current = true;
         setIsPaused(true);
         setStatus('PAUSED');
     };
     const startFeed = async () => {
+        pausedRef.current = false;
         setIsPaused(false);
     };
 
@@ -149,7 +153,7 @@ const AnalysisTool = () => {
                     </select></label>
                     <div className='lat-feed-actions'>
                         {isPaused ? <button onClick={startFeed}>▶ RESUME</button> : <button onClick={stopFeed}>Ⅱ PAUSE</button>}
-                        <button className='lat-icon-button' title='Reconnect feed' onClick={() => { setTicks([]); setSymbol(current => current); }}>↻</button>
+                        <button className='lat-icon-button' title='Reconnect feed' onClick={() => { setTicks([]); setFeedNonce(value => value + 1); }}>↻</button>
                     </div>
                 </div>
                 {error && <p className='lat-error'>{error}</p>}
