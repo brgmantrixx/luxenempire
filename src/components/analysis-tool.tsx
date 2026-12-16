@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api_base } from '@/external/bot-skeleton';
+import { useApiBase } from '@/hooks/useApiBase';
+import { CONNECTION_STATUS } from '@/external/bot-skeleton/services/api/observables/connection-status-stream';
 import './analysis-tool.scss';
 
 type Tick = { quote: number; epoch: number; digit: number };
@@ -27,6 +29,7 @@ const digitFromQuote = (quote: number, pipSize = 2) => {
 const clock = (epoch: number) => new Date(epoch * 1000).toLocaleTimeString([], { hour12: false });
 
 const AnalysisTool = () => {
+    const { connectionStatus } = useApiBase();
     const [symbol, setSymbol] = useState('1HZ100V');
     const [mode, setMode] = useState<AnalysisMode>('OVER');
     const [barrier, setBarrier] = useState(2);
@@ -40,7 +43,7 @@ const AnalysisTool = () => {
 
     const connect = useCallback(async () => {
         const api = api_base.api;
-        if (!api || api.connection.readyState !== 1) {
+        if (connectionStatus !== CONNECTION_STATUS.OPENED || !api || api.connection.readyState !== 1) {
             setStatus('WAITING FOR DERIV CONNECTION');
             return;
         }
@@ -75,13 +78,13 @@ const AnalysisTool = () => {
             setError(e instanceof Error ? e.message : 'Unable to connect to the live tick feed');
             return undefined;
         }
-    }, [symbol]);
+    }, [symbol, connectionStatus]);
 
     useEffect(() => {
         let subscriptionId: string | undefined;
         let mounted = true;
         const api = api_base.api;
-        if (!api || api.connection.readyState !== 1) {
+        if (connectionStatus !== CONNECTION_STATUS.OPENED || !api || api.connection.readyState !== 1) {
             setStatus('WAITING FOR DERIV CONNECTION');
             return;
         }
@@ -102,7 +105,7 @@ const AnalysisTool = () => {
             messageSubscription?.unsubscribe?.();
             if (subscriptionId && api_base.api) api_base.api.send({ forget: subscriptionId }).catch(() => undefined);
         };
-    }, [symbol, connect, feedNonce]);
+    }, [symbol, connect, feedNonce, connectionStatus]);
 
     const visibleTicks = useMemo(() => ticks.slice(-windowSize), [ticks, windowSize]);
     const frequencies = useMemo(() => Array.from({ length: 10 }, (_, digit) => {
