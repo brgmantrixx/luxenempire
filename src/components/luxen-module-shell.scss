@@ -105,3 +105,17 @@
 .luxen-free-bot-load:hover { transform:translateY(-2px);filter:brightness(1.08); }
 .luxen-free-bot-load span { font-size:17px; }
 @media(max-width:520px){.luxen-free-bot-specs{grid-template-columns:1fr 1fr}.luxen-free-bot-card{padding:18px}}
+
+/* Compact Free Bot tiles — no long strategy descriptions/specification panels */
+.luxen-free-bot-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),280px)); gap:12px; align-items:start; }
+.luxen-free-bot-card { padding:16px; border-radius:13px; }
+.luxen-free-bot-card-top { margin-bottom:10px; }
+.luxen-free-bot-icon { width:34px;height:34px;border-radius:10px;font-size:19px; }
+.luxen-free-bot-tag { padding:4px 7px;font-size:8px; }
+.luxen-free-bot-card h2 { margin:5px 0 11px;font-size:16px;letter-spacing:.025em; }
+.luxen-free-bot-chips { display:flex; flex-wrap:wrap; gap:5px; margin:0 0 12px; }
+.luxen-free-bot-chips span { padding:4px 7px; border:1px solid rgba(36,231,226,.18); border-radius:6px; background:rgba(36,231,226,.045); color:#91cdd6; font-size:8px; letter-spacing:.025em; }
+.luxen-free-bot-load { margin-top:0; padding:10px 12px; border-radius:8px; font-size:10px; }
+.luxen-module-page.luxen-free-bot-library { padding-top:clamp(18px,2.5vw,30px); }
+.luxen-free-bot-library .luxen-module-heading { margin-bottom:18px; }
+@media(max-width:520px){.luxen-free-bot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.luxen-free-bot-card{padding:12px}.luxen-free-bot-card h2{font-size:13px}.luxen-free-bot-chips span{font-size:7px}}
