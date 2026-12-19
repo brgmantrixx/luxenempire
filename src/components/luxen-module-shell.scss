@@ -119,3 +119,5 @@
 .luxen-module-page.luxen-free-bot-library { padding-top:clamp(18px,2.5vw,30px); }
 .luxen-free-bot-library .luxen-module-heading { margin-bottom:18px; }
 @media(max-width:520px){.luxen-free-bot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.luxen-free-bot-card{padding:12px}.luxen-free-bot-card h2{font-size:13px}.luxen-free-bot-chips span{font-size:7px}}
+
+.luxen-free-bot-load:disabled { cursor:not-allowed; filter:grayscale(.45); opacity:.58; box-shadow:none; }
