@@ -125,7 +125,7 @@ const ModuleLanding = ({ module, onOpenBuilder, onLoadFreeBot }: { module: Modul
 };
 
 const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
-    const { dashboard } = useStore();
+    const { dashboard, load_modal } = useStore();
     const { is_dark_mode_on, setTheme } = useThemeSwitcher();
     const [activeModule, setActiveModule] = useState<ModuleId>(() =>
         window.location.hash.includes('bot_builder') ? 'bot-builder' : 'dashboard'
