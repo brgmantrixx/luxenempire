@@ -85,3 +85,23 @@
     .luxen-module-status { align-self: flex-start; }
     .luxen-module-page { padding: 22px 15px 32px; }
 }
+
+/* Public Free Bot card library */
+.luxen-free-bot-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),560px)); gap:18px; }
+.luxen-free-bot-card { position:relative; overflow:hidden; padding:clamp(20px,3vw,30px); border:1px solid rgba(36,231,226,.35); border-radius:18px; background:linear-gradient(145deg,rgba(8,35,53,.98),rgba(12,12,31,.98) 52%,rgba(24,10,42,.98)); box-shadow:0 16px 42px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.04); }
+.luxen-free-bot-card:before { content:''; position:absolute; inset:-1px auto auto -1px; width:72%; height:2px; background:linear-gradient(90deg,#24e7e2,#6b63ff,transparent); box-shadow:0 0 18px rgba(36,231,226,.55); }
+.luxen-free-bot-card-top { display:flex; align-items:center; justify-content:space-between; }
+.luxen-free-bot-icon { width:46px;height:46px;display:grid;place-items:center;border:1px solid rgba(36,231,226,.35);border-radius:13px;background:rgba(36,231,226,.09);color:#42f4ed;font-size:25px;box-shadow:0 0 20px rgba(36,231,226,.12); }
+.luxen-free-bot-tag { padding:6px 9px;border:1px solid rgba(36,231,226,.28);border-radius:20px;color:#45eee6;background:rgba(36,231,226,.07);font-size:9px;font-weight:900;letter-spacing:.12em; }
+.luxen-free-bot-kicker { margin-top:23px;color:#9a8aff;font-size:9px;font-weight:800;letter-spacing:.17em; }
+.luxen-free-bot-card h2 { margin:8px 0 9px;color:#f4f5ff;font-size:clamp(22px,2.4vw,30px);letter-spacing:.01em; }
+.luxen-free-bot-desc { max-width:520px;margin:0;color:#9eacc4;font-size:12px;line-height:1.75; }
+.luxen-free-bot-specs { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:21px; }
+.luxen-free-bot-specs div { padding:11px 12px;border:1px solid rgba(118,116,180,.2);border-radius:9px;background:rgba(8,10,27,.55); }
+.luxen-free-bot-specs small { display:block;color:#7f8ba7;font-size:8px;font-weight:800;letter-spacing:.12em; }
+.luxen-free-bot-specs strong { display:block;margin-top:5px;color:#dfeaff;font-size:11px;line-height:1.4; }
+.luxen-free-bot-warning { margin-top:14px;padding:11px 12px;border-left:2px solid #ffbf55;background:rgba(255,191,85,.07);color:#cbbda5;font-size:10px;line-height:1.65; }
+.luxen-free-bot-load { width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:14px 17px;border:1px solid rgba(36,231,226,.38);border-radius:10px;background:linear-gradient(100deg,#18c6cf,#4b8dff 65%,#7064ed);color:#041422;font:inherit;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(36,231,226,.15);transition:transform .18s,filter .18s; }
+.luxen-free-bot-load:hover { transform:translateY(-2px);filter:brightness(1.08); }
+.luxen-free-bot-load span { font-size:17px; }
+@media(max-width:520px){.luxen-free-bot-specs{grid-template-columns:1fr 1fr}.luxen-free-bot-card{padding:18px}}
