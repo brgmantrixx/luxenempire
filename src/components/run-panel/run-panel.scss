@@ -516,3 +516,89 @@
         z-index: 10031 !important;
     }
 }
+
+
+/* LUXEN docked panel refinements. All tab contents and stats remain native Deriv components. */
+.luxen-shell .run-panel__container {
+    position: fixed !important;
+    top: 100px !important;
+    right: 0 !important;
+    bottom: 28px !important;
+    width: clamp(300px, 28vw, 420px) !important;
+    height: auto !important;
+    max-height: none !important;
+    z-index: 10020 !important;
+    transition: transform 300ms ease, width 250ms ease;
+}
+.luxen-shell .run-panel__container .run-panel__content,
+.luxen-shell .run-panel__container .dc-drawer__content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden !important;
+    background: #07101D;
+    border-left: 1px solid rgba(255,255,255,.08);
+    box-shadow: -18px 0 42px rgba(0,0,0,.32);
+}
+.luxen-shell .run-panel__container .dc-tabs {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+.luxen-shell .run-panel__container .dc-tabs__content,
+.luxen-shell .run-panel__container .run-panel-tab__content {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+.luxen-shell .run-panel__container .run-panel__stat {
+    flex: 0 0 auto;
+    width: 100%;
+    background: #07101D;
+}
+.luxen-shell .run-panel__container .run-panel__stat--tiles {
+    grid-template: repeat(2, minmax(52px, auto)) / repeat(3, minmax(0, 1fr));
+}
+.luxen-shell .run-panel__container .run-panel__footer {
+    flex: 0 0 auto;
+    padding-bottom: 8px;
+}
+.luxen-shell .run-panel__container .run-panel__footer-button {
+    width: calc(100% - 32px);
+    margin: 10px 16px;
+}
+@media (max-width: 1023px) {
+    .luxen-shell .run-panel__container--mobile {
+        position: fixed !important;
+        inset: 0 0 0 auto !important;
+        width: 85vw !important;
+        max-width: 420px;
+        height: 100dvh !important;
+        z-index: 10030 !important;
+        background: #07101D;
+        box-shadow: -18px 0 42px rgba(0,0,0,.42);
+        overflow: hidden;
+    }
+    .luxen-shell .run-panel__container--mobile .run-panel {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: 100% !important;
+        z-index: 10031 !important;
+    }
+    .luxen-shell .run-panel__container--mobile .run-panel__content {
+        height: 100%;
+        min-height: 0;
+        overflow: hidden !important;
+        background: #07101D;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .luxen-shell .run-panel__container,
+    .luxen-shell .run-panel__container--mobile { transition-duration: 0ms !important; }
+}
