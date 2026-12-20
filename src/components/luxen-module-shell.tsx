@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import AnalysisTool from './analysis-tool';
 import useThemeSwitcher from '@/hooks/useThemeSwitcher';
 import { useStore } from '@/hooks/useStore';
@@ -134,6 +134,7 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
     const [activeModule, setActiveModule] = useState<ModuleId>(() =>
         window.location.hash.includes('bot_builder') ? 'bot-builder' : 'dashboard'
     );
+    const [pendingBotImport, setPendingBotImport] = useState<{ xml: string; name: string } | null>(null);
 
     const selectModule = (id: ModuleId) => {
         setActiveModule(id);
@@ -151,20 +152,69 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
             const response = await fetch(botPath);
             if (!response.ok) throw new Error('Could not retrieve this public bot file.');
             const xmlText = await response.text();
+
+            // Queue the import, reveal the existing Bot Builder, then let its Blockly
+            // workspace finish its visible layout before replacing its current blocks.
+            setPendingBotImport({ xml: xmlText, name: botName });
             selectModule('bot-builder');
+        } catch (error) {
+            window.alert(error instanceof Error ? error.message : 'Unable to retrieve this bot configuration.');
+        }
+    };
+
+    useEffect(() => {
+        if (activeModule !== 'bot-builder' || !pendingBotImport) return;
+
+        let frame = 0;
+        let attempts = 0;
+        let cancelled = false;
+
+        const importWhenReady = () => {
+            if (cancelled) return;
+
             const Blockly = window.Blockly as any;
             const workspace = Blockly?.derivWorkspace;
             const textToDom = Blockly?.Xml?.textToDom ?? Blockly?.utils?.xml?.textToDom;
             const domToWorkspace = Blockly?.Xml?.domToWorkspace ?? Blockly?.utils?.xml?.domToWorkspace;
-            if (!workspace || !textToDom || !domToWorkspace) throw new Error('Blockly workspace is not ready. Open Bot Builder and try again.');
-            workspace.clear();
-            domToWorkspace(textToDom(xmlText), workspace);
-            workspace.scrollCenter?.();
-            window.alert(`${botName} loaded into Bot Builder. Review the configuration before running.`);
-        } catch (error) {
-            window.alert(error instanceof Error ? error.message : 'Unable to load this bot configuration.');
-        }
-    };
+
+            if (!workspace || !textToDom || !domToWorkspace) {
+                attempts += 1;
+                if (attempts < 60) {
+                    frame = window.requestAnimationFrame(importWhenReady);
+                } else {
+                    setPendingBotImport(null);
+                    window.alert('Bot Builder is still initializing. Please open Bot Builder and try loading the bot again.');
+                }
+                return;
+            }
+
+            try {
+                // Parse before clearing so a malformed XML file cannot erase the current bot.
+                const xmlDom = textToDom(pendingBotImport.xml);
+                Blockly.svgResize?.(workspace);
+                workspace.clear();
+                domToWorkspace(xmlDom, workspace);
+                Blockly.svgResize?.(workspace);
+                workspace.render?.();
+                workspace.scrollCenter?.();
+                setPendingBotImport(null);
+                window.alert(`${pendingBotImport.name} configuration opened in Bot Builder. Review it before running; trading has not been started.`);
+            } catch (error) {
+                setPendingBotImport(null);
+                window.alert(error instanceof Error ? error.message : 'Unable to import this bot configuration into Blockly.');
+            }
+        };
+
+        // Two animation frames ensure the Bot Builder tab is visible and measurable.
+        frame = window.requestAnimationFrame(() => {
+            frame = window.requestAnimationFrame(importWhenReady);
+        });
+
+        return () => {
+            cancelled = true;
+            window.cancelAnimationFrame(frame);
+        };
+    }, [activeModule, pendingBotImport]);
 
     return (
         <div className='luxen-shell' data-active-module={activeModule}>
