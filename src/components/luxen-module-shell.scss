@@ -599,3 +599,18 @@ export default LuxenModuleShell;
         background: #0C0C1C;
     }
 }
+
+@media (max-width: 1023px) {
+    .luxen-shell .controls__buttons .animation__button {
+        flex: 0 0 34%;
+        width: 34%;
+        min-height: 38px;
+        border-radius: 9px !important;
+        font-size: 12px;
+        font-weight: 900;
+    }
+    .luxen-shell .controls__buttons .animation__button.animation__run-button { background: #10D9A0 !important; color: #03130d !important; }
+    .luxen-shell .controls__buttons .animation__button.animation__stop-button { background: #E63950 !important; color: #fff !important; }
+}
+.luxen-shell, .luxen-shell * { box-sizing: border-box; }
+.luxen-shell { max-width: 100vw; }
