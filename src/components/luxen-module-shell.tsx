@@ -173,6 +173,7 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
     );
     const [pendingBotImport, setPendingBotImport] = useState<{ xml: string; name: string } | null>(null);
     const [statusTime, setStatusTime] = useState(() => new Date());
+    const [panelStateRestored, setPanelStateRestored] = useState(false);
 
     useEffect(() => {
         const timer = window.setInterval(() => setStatusTime(new Date()), 1000);
@@ -181,13 +182,17 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
 
     useEffect(() => {
         try {
-            if (window.sessionStorage.getItem('luxen-run-panel-open') === '1') run_panel.toggleDrawer(true);
+            const savedPanelState = window.sessionStorage.getItem('luxen-run-panel-open');
+            if (savedPanelState === '1') run_panel.toggleDrawer(true);
+            if (savedPanelState === '0') run_panel.toggleDrawer(false);
         } catch { /* session storage may be unavailable */ }
+        setPanelStateRestored(true);
     }, [run_panel]);
 
     useEffect(() => {
+        if (!panelStateRestored) return;
         try { window.sessionStorage.setItem('luxen-run-panel-open', run_panel.is_drawer_open ? '1' : '0'); } catch { /* session storage may be unavailable */ }
-    }, [run_panel.is_drawer_open]);
+    }, [panelStateRestored, run_panel.is_drawer_open]);
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
@@ -343,7 +348,7 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                 ) : null}
             </div>
             <footer className='luxen-statusbar' aria-label='Workspace status'>
-                <span className='luxen-statusbar-connection'><i /> WORKSPACE READY</span>
+                <span className='luxen-statusbar-connection'><i /> WORKSPACE</span>
                 <span className='luxen-statusbar-time'>GMT {statusTime.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
                 <span className='luxen-statusbar-language'>🇬🇧 EN</span>
                 <button className='luxen-statusbar-fullscreen' type='button' aria-label='Toggle fullscreen' title='Toggle fullscreen' onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.(); }}>⛶</button>
