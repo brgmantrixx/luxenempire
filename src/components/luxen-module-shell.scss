@@ -197,7 +197,7 @@
 @media(max-width:760px){.luxen-market-ticker{gap:18px}.luxen-market-ticker .ticker-muted{display:none}.luxen-hero-reveal{padding-top:25px}}
 html.luxen-intro-lock,html.luxen-intro-lock body{overflow:hidden!important}
 .luxen-intro-overlay{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;padding:22px;background:#02060F;color:#F4F4FC;font-family:Inter,Poppins,Outfit,system-ui,sans-serif;animation:luxen-intro-in .35s ease both}
-.luxen-intro-overlay:before{content:"";position:absolute;inset:0;opacity:.22;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:38px 38px}
+.luxen-intro-overlay.is-exiting{opacity:0;pointer-events:none;transition:opacity .5s ease}\n.luxen-intro-overlay:before{content:"";position:absolute;inset:0;opacity:.22;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:38px 38px}
 .luxen-intro-candles{position:absolute;inset:10% 0 14%;display:flex;align-items:center;justify-content:space-around;filter:blur(2px);opacity:.28;pointer-events:none}
 .luxen-intro-candles i{position:relative;width:8px;height:clamp(35px,9vh,90px);background:linear-gradient(#22DD66,rgba(34,221,102,.25));border-radius:2px;transform:translateY(-15px)}
 .luxen-intro-candles i:nth-child(3n){height:clamp(55px,13vh,125px);background:linear-gradient(#E63950,rgba(230,57,80,.2));transform:translateY(25px)}
