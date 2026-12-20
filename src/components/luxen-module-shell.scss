@@ -121,3 +121,25 @@
 @media(max-width:520px){.luxen-free-bot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.luxen-free-bot-card{padding:12px}.luxen-free-bot-card h2{font-size:13px}.luxen-free-bot-chips span{font-size:7px}}
 
 .luxen-free-bot-load:disabled { cursor:not-allowed; filter:grayscale(.45); opacity:.58; box-shadow:none; }
+
+
+/* Unified header: auth actions and LUXEN brand/status share one top panel. */
+.luxen-brandbar { flex-wrap: nowrap; }
+.luxen-header-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex:0 0 auto; }
+.luxen-auth-button { min-height:32px; display:inline-flex; align-items:center; justify-content:center; padding:0 13px; border:1px solid rgba(36,231,226,.4); border-radius:7px; color:#dffcff; background:rgba(36,231,226,.08); font:inherit; font-size:10px; font-weight:800; letter-spacing:.08em; text-decoration:none; cursor:pointer; white-space:nowrap; }
+.luxen-auth-button--signup { color:#041522; background:linear-gradient(100deg,var(--luxen-cyan),var(--luxen-blue)); border-color:transparent; }
+.luxen-auth-button:hover { filter:brightness(1.12); }
+.luxen-shell .luxen-native-workspace.is-module-inactive .main,
+.luxen-shell .luxen-native-workspace.is-module-inactive .bot-builder { display:none !important; }
+
+/* Keep Deriv's original TradeAnimation component mounted and reachable from every module. */
+.luxen-shell .main__run-strategy-wrapper { position:fixed !important; top:126px !important; right:18px !important; inset-inline-end:18px !important; z-index:10001 !important; }
+.luxen-shell .run-panel__container { top:12.2rem !important; }
+@media (max-width: 760px) {
+    .luxen-brandbar { flex-wrap:wrap; gap:8px 12px; padding:9px 12px; }
+    .luxen-brand-lockup { flex:1 1 auto; min-width:0; }
+    .luxen-brand-meta { display:flex; order:3; flex:1 1 100%; gap:6px; font-size:8px; }
+    .luxen-header-actions { gap:6px; }
+    .luxen-auth-button { min-height:29px; padding:0 9px; font-size:9px; }
+    .luxen-shell .main__run-strategy-wrapper { top:auto !important; right:12px !important; inset-inline-end:12px !important; bottom:76px !important; }
+}

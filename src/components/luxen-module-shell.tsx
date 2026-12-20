@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { generateOAuthURL } from '@/components/shared';
 import AnalysisTool from './analysis-tool';
 import useThemeSwitcher from '@/hooks/useThemeSwitcher';
 import { useStore } from '@/hooks/useStore';
@@ -147,6 +148,15 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
 
     const openBuilder = () => selectModule('bot-builder');
 
+    const handleLogin = async () => {
+        try {
+            const oauthUrl = await generateOAuthURL();
+            if (oauthUrl) window.location.assign(oauthUrl);
+        } catch (error) {
+            console.error('Unable to start Deriv login:', error);
+        }
+    };
+
     const loadFreeBot = async (botPath: string, botName: string) => {
         try {
             const response = await fetch(botPath);
@@ -223,7 +233,12 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                     <span className='luxen-brand-symbol'>L</span>
                     <div><strong>LUXEN <em>TRADES</em></strong><small>SMARTER TRADING WORKSPACE</small></div>
                 </div>
-                <div className='luxen-brand-meta'><span className='luxen-live-dot' /> DERIV PLATFORM <b>●</b> RESPONSIVE WORKSPACE <button className='luxen-theme-toggle' type='button' aria-label='Toggle appearance' onClick={() => setTheme(is_dark_mode_on ? 'light' : 'dark')}>{is_dark_mode_on ? '☼' : '☾'}</button></div>
+                <div className='luxen-brand-meta'><span className='luxen-live-dot' /> DERIV PLATFORM <b>●</b> RESPONSIVE WORKSPACE</div>
+                <div className='luxen-header-actions'>
+                    <button className='luxen-auth-button luxen-auth-button--login' type='button' onClick={handleLogin}>Log In</button>
+                    <a className='luxen-auth-button luxen-auth-button--signup' href={process.env.NEXT_PUBLIC_DERIV_REFERRAL_LINK || 'https://deriv.com/'} target='_blank' rel='noreferrer'>Sign Up</a>
+                    <button className='luxen-theme-toggle' type='button' aria-label='Toggle appearance' onClick={() => setTheme(is_dark_mode_on ? 'light' : 'dark')}>{is_dark_mode_on ? '☼' : '☾'}</button>
+                </div>
             </header>
             <nav className='luxen-module-nav' aria-label='LUXEN TRADES modules'>
                 {MODULES.map(item => (
@@ -242,7 +257,7 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
             </nav>
             </div>
             <div className='luxen-workspace-content'>
-                <div className='luxen-native-workspace' hidden={activeModule !== 'dashboard' && activeModule !== 'bot-builder'}>
+                <div className={`luxen-native-workspace ${activeModule !== 'dashboard' && activeModule !== 'bot-builder' ? 'is-module-inactive' : ''}`}>
                     {children}
                 </div>
                 {activeModule === 'analysis-tool' ? (
