@@ -1,0 +1,123 @@
+.app-header__logo { display: none !important; }
+.luxen-shell {
+    --luxen-bg: #061020;
+    --luxen-panel: #0b1b32;
+    --luxen-panel-2: #102542;
+    --luxen-line: rgba(80, 145, 220, .22);
+    --luxen-blue: #16b8d5;
+    --luxen-cyan: #24e7e2;
+    --luxen-text: #eaf4ff;
+    --luxen-muted: #8da6c4;
+    width: 100%;
+    min-width: 0;
+    color: var(--luxen-text);
+    background: var(--luxen-bg);
+    border-top: 1px solid rgba(53, 134, 214, .24);
+}
+.luxen-sticky-header { position: sticky; top: 0; z-index: 9999; isolation: isolate; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+.luxen-brandbar {
+    min-height: 66px;
+    padding: 12px clamp(14px, 2.5vw, 34px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: linear-gradient(100deg, #041a27 0%, #063346 55%, #041c2a 100%);
+    border-bottom: 1px solid rgba(36,231,226,.34);
+}
+.luxen-brand-lockup { display: flex; align-items: center; gap: 12px; }
+.luxen-brand-symbol {
+    width: 40px; height: 40px; display: grid; place-items: center; border-radius: 11px;
+    color: #061020; font-size: 25px; font-weight: 900; font-style: italic;
+    background: linear-gradient(135deg, var(--luxen-cyan), var(--luxen-blue));
+    box-shadow: 0 0 24px rgba(36, 231, 226, .35);
+}
+.luxen-brand-lockup strong { display: block; letter-spacing: .13em; font-size: 17px; color: #f3f8ff; }
+.luxen-brand-lockup em { color: var(--luxen-cyan); font-style: normal; }
+.luxen-brand-lockup small { display: block; margin-top: 3px; color: #7794b7; letter-spacing: .18em; font-size: 8px; }
+.luxen-brand-meta { display: flex; align-items: center; gap: 9px; color: #9bb2cf; font-size: 9px; letter-spacing: .12em; }
+.luxen-brand-meta b { color: #36577b; font-size: 8px; }
+.luxen-theme-toggle { width:28px; height:28px; margin-left:8px; border:1px solid rgba(36,231,226,.35); border-radius:50%; background:rgba(36,231,226,.08); color:var(--luxen-cyan); cursor:pointer; font-size:15px; }
+.luxen-live-dot, .luxen-module-status i { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #2ce2a2; box-shadow: 0 0 10px #2ce2a2; }
+.luxen-module-nav {
+    display: flex; align-items: stretch; gap: 5px; padding: 0 clamp(10px, 2vw, 28px);
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; background: #061b2a; border-bottom: 1px solid rgba(36,231,226,.32);
+}
+.luxen-module-nav button {
+    flex: 0 0 auto; min-height: 54px; padding: 0 17px; display: inline-flex; align-items: center; gap: 9px;
+    border: 0; border-bottom: 2px solid transparent; background: transparent; color: #9ab0ca;
+    font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; transition: color .18s, background .18s, border-color .18s;
+}
+.luxen-module-nav button:hover { color: #fff; background: rgba(40, 137, 220, .08); }
+.luxen-module-nav button.is-active { color: #f5fbff; border-bottom-color: var(--luxen-cyan); background: linear-gradient(0deg, rgba(36, 231, 226, .16), transparent); }
+.luxen-nav-icon { color: var(--luxen-cyan); font-size: 17px; line-height: 1; }
+.luxen-workspace-content { min-height: 520px; background: radial-gradient(ellipse at 50% 0%, rgba(23, 91, 156, .16), transparent 56%), #061020; }
+.luxen-native-workspace { min-width: 0; }
+.luxen-native-workspace[hidden] { display: none !important; }
+.luxen-shell .main__tabs { display: none !important; }
+.luxen-module-page { max-width: 1440px; margin: 0 auto; padding: clamp(22px, 4vw, 48px); }
+.luxen-module-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+.luxen-eyebrow { color: var(--luxen-cyan); font-size: 10px; font-weight: 800; letter-spacing: .2em; }
+.luxen-module-heading h1 { margin: 9px 0 8px; color: #f2f7ff; font-size: clamp(25px, 3vw, 36px); letter-spacing: -.03em; }
+.luxen-module-heading p { max-width: 660px; margin: 0; color: var(--luxen-muted); font-size: 13px; line-height: 1.7; }
+.luxen-module-status { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid var(--luxen-line); border-radius: 20px; color: #9db5d1; font-size: 9px; letter-spacing: .12em; white-space: nowrap; }
+.luxen-module-status i { width: 6px; height: 6px; }
+.luxen-module-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.luxen-feature-card { min-height: 160px; padding: 22px; border: 1px solid var(--luxen-line); border-radius: 12px; background: linear-gradient(145deg, rgba(16, 37, 66, .94), rgba(8, 24, 44, .96)); box-shadow: inset 0 1px 0 rgba(255,255,255,.025); }
+.luxen-feature-index { color: var(--luxen-cyan); font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+.luxen-feature-card h2 { margin: 18px 0 7px; color: #edf6ff; font-size: 15px; }
+.luxen-feature-card p { margin: 0; color: var(--luxen-muted); font-size: 12px; line-height: 1.65; }
+.luxen-module-note { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; padding: 15px 17px; border: 1px solid rgba(33, 224, 220, .2); border-radius: 9px; background: rgba(16, 62, 79, .18); }
+.luxen-note-mark { flex: 0 0 19px; width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; background: rgba(33,224,220,.16); color: var(--luxen-cyan); font-size: 12px; font-weight: 800; }
+.luxen-module-note p { margin: 0; color: #9bb4d0; font-size: 11px; line-height: 1.7; }
+.luxen-primary-action { margin-top: 22px; padding: 12px 17px; border: 0; border-radius: 7px; color: #03121f; background: linear-gradient(100deg, var(--luxen-cyan), var(--luxen-blue)); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 24px rgba(32,168,255,.16); }
+.luxen-primary-action span { margin-left: 9px; font-size: 15px; }
+@media (max-width: 760px) {
+    .luxen-brandbar { min-height: 58px; padding-inline:12px; }
+    .luxen-brand-lockup strong { font-size:15px; }
+    .luxen-brand-symbol { width:36px; height:36px; }
+    .luxen-brand-meta { display: none; }
+    .luxen-module-nav { padding: 0 7px; }
+    .luxen-module-nav button { min-height: 49px; padding: 0 12px; font-size: 11px; }
+    .luxen-module-cards { grid-template-columns: 1fr; }
+    .luxen-feature-card { min-height: 125px; }
+    .luxen-module-heading { flex-direction: column; }
+    .luxen-module-status { align-self: flex-start; }
+    .luxen-module-page { padding: 22px 15px 32px; }
+}
+
+/* Public Free Bot card library */
+.luxen-free-bot-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),560px)); gap:18px; }
+.luxen-free-bot-card { position:relative; overflow:hidden; padding:clamp(20px,3vw,30px); border:1px solid rgba(36,231,226,.35); border-radius:18px; background:linear-gradient(145deg,rgba(8,35,53,.98),rgba(12,12,31,.98) 52%,rgba(24,10,42,.98)); box-shadow:0 16px 42px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.04); }
+.luxen-free-bot-card:before { content:''; position:absolute; inset:-1px auto auto -1px; width:72%; height:2px; background:linear-gradient(90deg,#24e7e2,#6b63ff,transparent); box-shadow:0 0 18px rgba(36,231,226,.55); }
+.luxen-free-bot-card-top { display:flex; align-items:center; justify-content:space-between; }
+.luxen-free-bot-icon { width:46px;height:46px;display:grid;place-items:center;border:1px solid rgba(36,231,226,.35);border-radius:13px;background:rgba(36,231,226,.09);color:#42f4ed;font-size:25px;box-shadow:0 0 20px rgba(36,231,226,.12); }
+.luxen-free-bot-tag { padding:6px 9px;border:1px solid rgba(36,231,226,.28);border-radius:20px;color:#45eee6;background:rgba(36,231,226,.07);font-size:9px;font-weight:900;letter-spacing:.12em; }
+.luxen-free-bot-kicker { margin-top:23px;color:#9a8aff;font-size:9px;font-weight:800;letter-spacing:.17em; }
+.luxen-free-bot-card h2 { margin:8px 0 9px;color:#f4f5ff;font-size:clamp(22px,2.4vw,30px);letter-spacing:.01em; }
+.luxen-free-bot-desc { max-width:520px;margin:0;color:#9eacc4;font-size:12px;line-height:1.75; }
+.luxen-free-bot-specs { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:21px; }
+.luxen-free-bot-specs div { padding:11px 12px;border:1px solid rgba(118,116,180,.2);border-radius:9px;background:rgba(8,10,27,.55); }
+.luxen-free-bot-specs small { display:block;color:#7f8ba7;font-size:8px;font-weight:800;letter-spacing:.12em; }
+.luxen-free-bot-specs strong { display:block;margin-top:5px;color:#dfeaff;font-size:11px;line-height:1.4; }
+.luxen-free-bot-warning { margin-top:14px;padding:11px 12px;border-left:2px solid #ffbf55;background:rgba(255,191,85,.07);color:#cbbda5;font-size:10px;line-height:1.65; }
+.luxen-free-bot-load { width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:14px 17px;border:1px solid rgba(36,231,226,.38);border-radius:10px;background:linear-gradient(100deg,#18c6cf,#4b8dff 65%,#7064ed);color:#041422;font:inherit;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(36,231,226,.15);transition:transform .18s,filter .18s; }
+.luxen-free-bot-load:hover { transform:translateY(-2px);filter:brightness(1.08); }
+.luxen-free-bot-load span { font-size:17px; }
+@media(max-width:520px){.luxen-free-bot-specs{grid-template-columns:1fr 1fr}.luxen-free-bot-card{padding:18px}}
+
+/* Compact Free Bot tiles — no long strategy descriptions/specification panels */
+.luxen-free-bot-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),280px)); gap:12px; align-items:start; }
+.luxen-free-bot-card { padding:16px; border-radius:13px; }
+.luxen-free-bot-card-top { margin-bottom:10px; }
+.luxen-free-bot-icon { width:34px;height:34px;border-radius:10px;font-size:19px; }
+.luxen-free-bot-tag { padding:4px 7px;font-size:8px; }
+.luxen-free-bot-card h2 { margin:5px 0 11px;font-size:16px;letter-spacing:.025em; }
+.luxen-free-bot-chips { display:flex; flex-wrap:wrap; gap:5px; margin:0 0 12px; }
+.luxen-free-bot-chips span { padding:4px 7px; border:1px solid rgba(36,231,226,.18); border-radius:6px; background:rgba(36,231,226,.045); color:#91cdd6; font-size:8px; letter-spacing:.025em; }
+.luxen-free-bot-load { margin-top:0; padding:10px 12px; border-radius:8px; font-size:10px; }
+.luxen-module-page.luxen-free-bot-library { padding-top:clamp(18px,2.5vw,30px); }
+.luxen-free-bot-library .luxen-module-heading { margin-bottom:18px; }
+@media(max-width:520px){.luxen-free-bot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.luxen-free-bot-card{padding:12px}.luxen-free-bot-card h2{font-size:13px}.luxen-free-bot-chips span{font-size:7px}}
+
+.luxen-free-bot-load:disabled { cursor:not-allowed; filter:grayscale(.45); opacity:.58; box-shadow:none; }
