@@ -138,7 +138,7 @@
 @media (max-width: 760px) {
     .luxen-brandbar { flex-wrap:wrap; gap:8px 12px; padding:9px 12px; }
     .luxen-brand-lockup { flex:1 1 auto; min-width:0; }
-    .luxen-brand-meta { display:none; }
+    .luxen-brand-meta { display:flex; order:3; flex:1 1 100%; gap:6px; font-size:8px; }
     .luxen-header-actions { gap:6px; }
     .luxen-auth-button { min-height:29px; padding:0 9px; font-size:9px; }
     .luxen-shell .main__run-strategy-wrapper { top:auto !important; right:12px !important; inset-inline-end:12px !important; bottom:76px !important; }
