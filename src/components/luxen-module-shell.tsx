@@ -129,6 +129,41 @@ const ModuleLanding = ({ module, onOpenBuilder, onLoadFreeBot }: { module: Modul
     );
 };
 
+const LuxenIntroLoader = () => {
+    const [visible, setVisible] = useState(false);
+    const [progress, setProgress] = useState(0);
+    const [statusIndex, setStatusIndex] = useState(0);
+    const statuses = ['Connecting to Volatility Markets...', 'Loading live market data...', 'Syncing your account...', 'Almost ready...'];
+    useEffect(() => {
+        try { if (window.sessionStorage.getItem('luxen-pro-empire-intro-seen') === '1') return; window.sessionStorage.setItem('luxen-pro-empire-intro-seen', '1'); } catch { /* page-view fallback */ }
+        setVisible(true);
+        const started = Date.now();
+        const tick = window.setInterval(() => { const elapsed = Date.now() - started; setProgress(Math.min(96, Math.round(elapsed / 3300 * 96))); setStatusIndex(Math.min(3, Math.floor(elapsed / 850))); }, 100);
+        let finished = false;
+        const finish = () => { if (finished) return; finished = true; window.setTimeout(() => { setProgress(100); window.setTimeout(() => setVisible(false), 500); }, Math.max(0, 2700 - (Date.now() - started))); };
+        if (document.readyState === 'complete') finish(); else window.addEventListener('load', finish, { once: true });
+        const fallback = window.setTimeout(finish, 4200);
+        return () => { window.clearInterval(tick); window.clearTimeout(fallback); window.removeEventListener('load', finish); };
+    }, []);
+    useEffect(() => { if (!visible) return; document.documentElement.classList.add('luxen-intro-lock'); return () => document.documentElement.classList.remove('luxen-intro-lock'); }, [visible]);
+    if (!visible) return null;
+    return <div className='luxen-intro-overlay' role='status' aria-live='polite' aria-label='Preparing LUXEN PRO EMPIRE'>
+        <div className='luxen-intro-candles' aria-hidden='true'>{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
+        <div className='luxen-intro-ticker' aria-hidden='true'>VOLATILITY MARKETS <b>● CONNECTING</b>　 SYNTHETIC INDICES <b>● LIVE FEED</b>　 LUXEN PRO EMPIRE <b>● TRADING HUB</b></div>
+        <div className='luxen-intro-card'>
+            <div className='luxen-intro-logo'><strong><span>LUXEN PRO</span> <em>EMPIRE</em></strong><small>TRADING HUB <i /> <b>LIVE</b></small></div>
+            <div className='luxen-intro-divider' /><h2>Welcome to <span>LUXEN PRO</span> <em>EMPIRE</em></h2>
+            <p className='luxen-intro-tagline'>Empowering your financial journey.</p>
+            <div className='luxen-intro-progress-meta'><span>INITIALIZING WORKSPACE</span><b>{progress}%</b></div>
+            <div className='luxen-intro-progress'><i style={{ width: progress + '%' }} /></div>
+            <div className='luxen-intro-status'><span className='luxen-intro-spinner' />{statuses[statusIndex]}</div>
+            <div className='luxen-intro-dots' aria-hidden='true'>{statuses.map((_, i) => <i key={i} className={i <= statusIndex ? 'is-active' : ''} />)}<i /><i /></div>
+            <div className='luxen-intro-features'><div style={{ animationDelay: '0ms' }}><span>⌁</span><small>Advanced Charts</small></div><div style={{ animationDelay: '150ms' }}><span>⌘</span><small>Trading Bots</small></div><div style={{ animationDelay: '300ms' }}><span>◈</span><small>Copy Trading</small></div></div>
+            <footer>Preparing a seamless trading experience for you.</footer>
+        </div>
+    </div>;
+};
+
 const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
     const { dashboard, load_modal } = useStore();
     const { is_dark_mode_on, setTheme } = useThemeSwitcher();
@@ -229,18 +264,14 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
         <div className='luxen-shell' data-active-module={activeModule}>
             <div className='luxen-sticky-header'>
             <header className='luxen-brandbar'>
-                <div className='luxen-brand-lockup'>
-                    <span className='luxen-brand-symbol'>L</span>
-                    <div><strong>LUXEN <em>TRADES</em></strong><small>SMARTER TRADING WORKSPACE</small></div>
-                </div>
-                <div className='luxen-brand-meta'><span className='luxen-live-dot' /> DERIV PLATFORM <b>●</b> RESPONSIVE WORKSPACE</div>
+                <div className='luxen-brand-lockup'>\n                    <span className='luxen-brand-symbol'>L</span>\n                    <div><strong><span>LUXEN PRO</span> <em>EMPIRE</em></strong><small>SMARTER TRADING WORKSPACE</small></div>\n                </div>\n                <div className='luxen-brand-meta'><span className='luxen-live-dot' /> DERIV PLATFORM <b>●</b> RESPONSIVE WORKSPACE</div>
                 <div className='luxen-header-actions'>
-                    <button className='luxen-auth-button luxen-auth-button--login' type='button' onClick={handleLogin}>Log In</button>
+                    <button className='luxen-auth-button luxen-auth-button--login' type='button' onClick={handleLogin}>Login Now <span aria-hidden='true'>↗</span></button>
                     <a className='luxen-auth-button luxen-auth-button--signup' href={process.env.NEXT_PUBLIC_DERIV_REFERRAL_LINK || 'https://deriv.com/'} target='_blank' rel='noreferrer'>Sign Up</a>
                     <button className='luxen-theme-toggle' type='button' aria-label='Toggle appearance' onClick={() => setTheme(is_dark_mode_on ? 'light' : 'dark')}>{is_dark_mode_on ? '☼' : '☾'}</button>
                 </div>
             </header>
-            <nav className='luxen-module-nav' aria-label='LUXEN TRADES modules'>
+            <div className='luxen-market-ticker' aria-label='Market feed status'><span>MARKET WATCH</span><b>VOLATILITY 100 <i>● LIVE FEED</i></b><b>VOLATILITY 75 <i>● LIVE FEED</i></b><b>JUMP INDICES <i>● LIVE FEED</i></b><b className='ticker-muted'>SYNTHETIC MARKETS</b></div>\n            <nav className='luxen-module-nav' aria-label='LUXEN PRO EMPIRE modules'>
                 {MODULES.map(item => (
                     <button
                         aria-current={activeModule === item.id ? 'page' : undefined}
@@ -256,7 +287,7 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                 ))}
             </nav>
             </div>
-            <div className='luxen-workspace-content'>
+            <div className='luxen-workspace-content'>\n                <LuxenIntroLoader />\n                {activeModule === 'dashboard' && <section className='luxen-hero-reveal' aria-label='Welcome'><p>GOOD {new Date().getHours() < 12 ? 'MORNING' : new Date().getHours() < 18 ? 'AFTERNOON' : 'EVENING'}</p><h1>Welcome to <span>LUXEN PRO</span> <em>EMPIRE</em><i aria-hidden='true' /></h1><small>Your intelligent gateway to the markets.</small></section>}
                 <div className={`luxen-native-workspace ${activeModule !== 'dashboard' && activeModule !== 'bot-builder' ? 'is-module-inactive' : ''}`}>
                     {children}
                 </div>
