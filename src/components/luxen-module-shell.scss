@@ -614,3 +614,16 @@ export default LuxenModuleShell;
 }
 .luxen-shell, .luxen-shell * { box-sizing: border-box; }
 .luxen-shell { max-width: 100vw; }
+
+/* Let the terminal consume the Deriv layout's available viewport instead of growing the document. */
+.layout { height: 100dvh; min-height: 0; }
+.layout > .main-body { min-height: 0; overflow: hidden; }
+.bot-dashboard.bot {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+}
+.bot-dashboard.bot > .luxen-shell { flex: 1 1 auto; min-height: 0; }
