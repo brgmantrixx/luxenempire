@@ -276,7 +276,7 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                     <button className='luxen-theme-toggle' type='button' aria-label='Toggle appearance' onClick={() => setTheme(is_dark_mode_on ? 'light' : 'dark')}>{is_dark_mode_on ? '☼' : '☾'}</button>
                 </div>
             </header>
-            <div className='luxen-market-ticker' aria-label='Market feed status'><span>MARKET WATCH</span><b>VOLATILITY 100 <i>● LIVE FEED</i></b><b>VOLATILITY 75 <i>● LIVE FEED</i></b><b>JUMP INDICES <i>● LIVE FEED</i></b><b className='ticker-muted'>SYNTHETIC MARKETS</b></div>
+            <div className='luxen-market-ticker' aria-label='Market feed status'><span>MARKET WATCH</span><b>VOLATILITY 100 <i>● SYNTHETIC</i></b><b>VOLATILITY 75 <i>● SYNTHETIC</i></b><b>JUMP INDICES <i>● SYNTHETIC</i></b><b className='ticker-muted'>SYNTHETIC MARKETS</b></div>
             <nav className='luxen-module-nav' aria-label='LUXEN PRO EMPIRE modules'>
                 {MODULES.map(item => (
                     <button
