@@ -15,7 +15,7 @@ const MODULES: { id: ModuleId; label: string; icon: string; description: string 
     { id: 'bulk-trader', label: 'BulkTrader', icon: '▥', description: 'Manage multiple trade setups' },
 ];
 
-const ModuleLanding = ({ module, onOpenBuilder, onLoadFreeBot }: { module: ModuleId; onOpenBuilder: () => void; onLoadFreeBot: (botPath: string) => void }) => {
+const ModuleLanding = ({ module, onOpenBuilder, onLoadFreeBot }: { module: ModuleId; onOpenBuilder: () => void; onLoadFreeBot: (botPath: string, botName: string) => void }) => {
     const content = useMemo(() => {
         switch (module) {
             case 'free-bot':
@@ -81,14 +81,18 @@ const ModuleLanding = ({ module, onOpenBuilder, onLoadFreeBot }: { module: Modul
         <section className='luxen-module-page luxen-free-bot-library' aria-labelledby='luxen-module-title'>
             <div className='luxen-module-heading'><div><span className='luxen-eyebrow'>PUBLIC STRATEGY VAULT · OPEN ACCESS</span><h1 id='luxen-module-title'>Free Bot Library</h1><p>Choose a strategy card to load its Blockly configuration into Bot Builder. Visitors can preview and customise the XML; trading requires their own Deriv connection.</p></div><span className='luxen-module-status'><i /> VISITOR ACCESS</span></div>
             <div className='luxen-free-bot-grid'>
-                <article className='luxen-free-bot-card luxen-free-bot-featured'>
-                    <div className='luxen-free-bot-card-top'><span className='luxen-free-bot-icon'>◈</span><span className='luxen-free-bot-tag'>FREE · XML</span></div>
-                    <div className='luxen-free-bot-kicker'>DIGITS · EVEN/ODD · SYNTHETIC</div>
-                    <h2>CMV PRO V2</h2><p className='luxen-free-bot-desc'>A Deriv Blockly bot configuration for Rise/Fall-style digit parity contracts using Even on Volatility 100.</p>
-                    <div className='luxen-free-bot-specs'><div><small>MARKET</small><strong>Volatility 100 (R_100)</strong></div><div><small>CONTRACT</small><strong>Digit Even</strong></div><div><small>DURATION</small><strong>1 tick</strong></div><div><small>INITIAL STAKE</small><strong>1 (account currency)</strong></div><div><small>TAKE PROFIT</small><strong>2</strong></div><div><small>STOP LOSS</small><strong>2,000</strong></div></div>
-                    <div className='luxen-free-bot-warning'>Includes a loss-based stake multiplier variable. Review and adjust all stake and stop settings in Blockly before running.</div>
-                    <button className='luxen-free-bot-load' type='button' onClick={() => onLoadFreeBot('/free-bots/cmv-pro-v2.xml')}>Load into Bot Builder <span>↗</span></button>
-                </article>
+                {[
+                    { id: 'cmv-pro-v2', title: 'CMV PRO V2', category: 'DIGITS · EVEN/ODD · SYNTHETIC', file: '/free-bots/cmv-pro-v2.xml', chips: ['VOLATILITY 100', 'DIGIT EVEN', '1 TICK'] },
+                    { id: 'luxen-pro-nexus-u8', title: 'LUXEN PRO NEXUS U8', category: 'LUXEN SERIES · DERIV BOT', file: '/free-bots/luxen-pro-nexus-u8.xml', chips: ['NEXUS U8', 'XML STRATEGY', 'BLOCKLY'] },
+                ].map(bot => (
+                    <article className='luxen-free-bot-card' key={bot.id}>
+                        <div className='luxen-free-bot-card-top'><span className='luxen-free-bot-icon'>◈</span><span className='luxen-free-bot-tag'>FREE · XML</span></div>
+                        <div className='luxen-free-bot-kicker'>{bot.category}</div>
+                        <h2>{bot.title}</h2>
+                        <div className='luxen-free-bot-chips'>{bot.chips.map(chip => <span key={chip}>{chip}</span>)}</div>
+                        <button className='luxen-free-bot-load' type='button' onClick={() => onLoadFreeBot(bot.file, bot.title)}>Load into Bot Builder <span>↗</span></button>
+                    </article>
+                ))}
             </div>
             <div className='luxen-module-note'><span className='luxen-note-mark'>i</span><p>Bot files are publicly available to visitors. Loading only imports the configuration; it does not start trading or bypass Deriv authentication. Strategy results are not guaranteed.</p></div>
         </section>
@@ -142,7 +146,7 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
 
     const openBuilder = () => selectModule('bot-builder');
 
-    const loadFreeBot = async (botPath: string) => {
+    const loadFreeBot = async (botPath: string, botName: string) => {
         try {
             const response = await fetch(botPath);
             if (!response.ok) throw new Error('Could not retrieve this public bot file.');
@@ -156,7 +160,7 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
             workspace.clear();
             domToWorkspace(textToDom(xmlText), workspace);
             workspace.scrollCenter?.();
-            window.alert('CMV PRO V2 loaded into Bot Builder. Review the configuration before running.');
+            window.alert(`${botName} loaded into Bot Builder. Review the configuration before running.`);
         } catch (error) {
             window.alert(error instanceof Error ? error.message : 'Unable to load this bot configuration.');
         }
