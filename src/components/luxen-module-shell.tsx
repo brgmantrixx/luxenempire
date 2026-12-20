@@ -198,7 +198,6 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                 workspace.render?.();
                 workspace.scrollCenter?.();
                 setPendingBotImport(null);
-                window.alert(`${pendingBotImport.name} configuration opened in Bot Builder. Review it before running; trading has not been started.`);
             } catch (error) {
                 setPendingBotImport(null);
                 window.alert(error instanceof Error ? error.message : 'Unable to import this bot configuration into Blockly.');

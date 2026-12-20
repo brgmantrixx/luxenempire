@@ -79,6 +79,9 @@ const TourStartDialog = observer(() => {
         setTourSettings(new Date().getTime(), tour_token);
     };
     const header_text_size = isDesktop ? 's' : 'xs';
+
+    // Keep the dashboard introduction, but do not show the Bot Builder welcome/tutorial popup.
+    if (!onboard_tour) return null;
     const content_text_size = isDesktop ? 'xs' : 'xxs';
 
     const tour_headers = active_tab === 0 ? onboarding_tour_header : getBotBuilderTourHeader(!isDesktop);
