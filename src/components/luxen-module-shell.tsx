@@ -315,7 +315,7 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                 <div className='luxen-header-actions'>
                     <button className='luxen-auth-button luxen-auth-button--login' type='button' onClick={handleLogin}>Login Now <span aria-hidden='true'>↗</span></button>
                     <a className='luxen-auth-button luxen-auth-button--signup' href={process.env.NEXT_PUBLIC_DERIV_REFERRAL_LINK || 'https://deriv.com/'} target='_blank' rel='noreferrer'>Sign Up</a>
-                    <button className='luxen-theme-toggle' type='button' aria-label='Toggle appearance' onClick={() => setTheme(is_dark_mode_on ? 'light' : 'dark')}>{is_dark_mode_on ? '☼' : '☾'}</button>
+                    
                 </div>
             </header>
             <div className='luxen-market-ticker' aria-label='Market feed status'><span>MARKET WATCH</span><b>VOLATILITY 100 <i>● SYNTHETIC</i></b><b>VOLATILITY 75 <i>● SYNTHETIC</i></b><b>JUMP INDICES <i>● SYNTHETIC</i></b><b className='ticker-muted'>SYNTHETIC MARKETS</b></div>
@@ -350,10 +350,13 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
             <footer className='luxen-statusbar' aria-label='Workspace status'>
                 <span className='luxen-statusbar-connection'><i /> WORKSPACE</span>
                 <span className='luxen-statusbar-time'>GMT {statusTime.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+                <button className='luxen-theme-toggle luxen-statusbar-theme' type='button' aria-label='Toggle appearance' title='Toggle appearance' onClick={() => setTheme(is_dark_mode_on ? 'light' : 'dark')}>{is_dark_mode_on ? '☼' : '☾'}</button>
                 <span className='luxen-statusbar-language'>🇬🇧 EN</span>
                 <button className='luxen-statusbar-fullscreen' type='button' aria-label='Toggle fullscreen' title='Toggle fullscreen' onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.(); }}>⛶</button>
             </footer>
-            <button className='luxen-panel-toggle' type='button' aria-label={run_panel.is_drawer_open ? 'Hide panel' : 'Show panel'} title={run_panel.is_drawer_open ? 'Hide panel' : 'Show panel'} onClick={() => run_panel.toggleDrawer(!run_panel.is_drawer_open)}>{run_panel.is_drawer_open ? '»' : '«'}</button>
+            {run_panel.is_drawer_open && <button className='luxen-panel-backdrop' type='button' aria-label='Close transactions panel' onClick={() => run_panel.toggleDrawer(false)} />}
+            <div className='luxen-risk-disclaimer' role='note' title='Trading involves risk. Past performance does not guarantee future results.'><span aria-hidden='true'>⚠</span> Risk Disclaimer</div>
+            <button className='luxen-panel-toggle' type='button' aria-expanded={run_panel.is_drawer_open} aria-label={run_panel.is_drawer_open ? 'Hide panel' : 'Show panel'} title={run_panel.is_drawer_open ? 'Hide panel' : 'Show panel'} onClick={() => run_panel.toggleDrawer(!run_panel.is_drawer_open)}>{run_panel.is_drawer_open ? '»' : '«'}</button>
         </div>
     );
 };
