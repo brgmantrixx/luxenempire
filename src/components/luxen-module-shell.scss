@@ -347,3 +347,395 @@ html.luxen-intro-lock,html.luxen-intro-lock body{overflow:hidden!important}
 @media (prefers-reduced-motion: reduce) {
     .luxen-shell *, .luxen-shell *::before, .luxen-shell *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* LUXEN responsive trading terminal: viewport-contained shell and native Deriv workspaces. */
+.luxen-shell {
+    --luxen-panel-width: clamp(300px, 28vw, 420px);
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    min-width: 0;
+    min-height: 0;
+    grid-template-rows: minmax(100px, auto) minmax(0, 1fr) 28px;
+    overflow: hidden;
+}
+.luxen-sticky-header {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+.luxen-brandbar {
+    flex: 0 0 56px;
+    min-height: 56px;
+    height: 56px;
+}
+.luxen-market-ticker { display: none !important; }
+.luxen-module-nav {
+    flex: 0 0 44px;
+    min-height: 44px;
+    height: 44px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+}
+.luxen-module-nav::-webkit-scrollbar { display: none; }
+.luxen-module-nav > button {
+    flex: 0 0 auto;
+    min-width: max-content;
+    min-height: 44px;
+    white-space: nowrap;
+    scroll-snap-align: start;
+}
+.luxen-module-nav > button.is-active {
+    background: #1768D5;
+    border-bottom-color: #64B5FF;
+    color: #fff;
+}
+.luxen-module-nav > button.is-active .luxen-nav-icon { color: #fff; }
+.luxen-workspace-content {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: 0 0 112px;
+    -webkit-overflow-scrolling: touch;
+    transition: padding-right 250ms ease;
+}
+.luxen-shell[data-panel-open='true'] .luxen-workspace-content {
+    padding-right: var(--luxen-panel-width);
+}
+.luxen-native-workspace,
+.luxen-shell .main,
+.luxen-shell .main__container,
+.luxen-shell .main__container > .dc-tabs,
+.luxen-shell .main__container .dc-tabs__content,
+.luxen-shell .bot-builder,
+.luxen-shell #scratch_div,
+.luxen-shell .injectionDiv {
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+}
+.luxen-native-workspace { width: 100%; height: 100%; }
+.luxen-shell .main {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+}
+.luxen-shell .main__container {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+.luxen-shell .main__container > .dc-tabs,
+.luxen-shell .main__container .dc-tabs__content,
+.luxen-shell .main__container .dc-tabs__content--main {
+    height: 100%;
+    min-height: 0;
+}
+.luxen-shell .bot-builder {
+    top: 0 !important;
+    inset-inline-start: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0;
+}
+.luxen-shell #scratch_div {
+    position: relative;
+    top: 0;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0;
+}
+.luxen-shell .injectionDiv {
+    width: 100%;
+    height: 100% !important;
+    min-height: 0;
+}
+.luxen-shell .dashboard__chart-wrapper {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+.luxen-shell .luxen-module-page {
+    width: min(100%, 1600px);
+    min-width: 0;
+    margin-inline: auto;
+    padding: clamp(14px, 2vw, 28px);
+}
+.luxen-shell .luxen-module-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(8px, 1vw, 14px);
+}
+.luxen-shell .luxen-feature-card { min-width: 0; }
+.luxen-shell .luxen-statusbar {
+    height: 28px;
+    min-height: 28px;
+    overflow: hidden;
+}
+.luxen-statusbar-theme {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    margin: 0;
+    font-size: 13px;
+}
+.luxen-risk-disclaimer {
+    position: fixed;
+    z-index: 10040;
+    left: 12px;
+    bottom: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: min(220px, 28vw);
+    padding: 7px 11px;
+    border: 1px solid rgba(255, 204, 65, .5);
+    border-radius: 999px;
+    background: #F3C83E;
+    color: #211900;
+    box-shadow: 0 5px 18px rgba(0,0,0,.28);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .03em;
+    white-space: nowrap;
+}
+.luxen-risk-disclaimer span { font-size: 12px; }
+.luxen-panel-backdrop { display: none; }
+.luxen-panel-toggle {
+    position: fixed;
+    z-index: 10060;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 42px;
+    border-radius: 10px 0 0 10px;
+}
+.luxen-shell[data-panel-open='true'] .luxen-panel-toggle {
+    right: calc(var(--luxen-panel-width) - 14px);
+}
+.luxen-shell .main__run-strategy-wrapper {
+    position: fixed !important;
+    z-index: 10050 !important;
+    top: auto !important;
+    right: auto !important;
+    inset-inline-end: auto !important;
+    bottom: 36px !important;
+    left: 50% !important;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    transform: translateX(-50%);
+    transition: left 250ms ease;
+}
+.luxen-shell[data-panel-open='true'] .main__run-strategy-wrapper {
+    left: calc((100vw - var(--luxen-panel-width)) / 2) !important;
+}
+.luxen-shell .toolbar__section {
+    position: static;
+    width: auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+}
+.luxen-shell .toolbar__animation,
+.luxen-shell .controls__animation {
+    width: auto;
+    min-width: 0;
+    height: 52px;
+}
+.luxen-shell .animation__wrapper {
+    height: 52px;
+    min-width: 0;
+    border-radius: 999px;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,.38));
+    transition: transform 180ms ease, filter 180ms ease;
+}
+.luxen-shell .animation__wrapper:hover {
+    transform: translateY(-2px);
+    filter: drop-shadow(0 10px 22px rgba(16,217,160,.22));
+}
+.luxen-shell .animation__run-button,
+.luxen-shell .animation__stop-button {
+    min-width: 108px;
+    height: 52px !important;
+    padding-inline: 18px;
+    border: 0 !important;
+    border-radius: 999px 0 0 999px !important;
+    background: #10D9A0 !important;
+    color: #03150F !important;
+    font-weight: 900;
+}
+.luxen-shell .animation__run-button svg,
+.luxen-shell .animation__stop-button svg { fill: currentColor; }
+.luxen-shell .animation__stop-button {
+    background: #E63950 !important;
+    color: #fff !important;
+    animation: luxen-run-pulse 1.8s ease-in-out infinite;
+}
+.luxen-shell .animation__container {
+    min-width: 150px;
+    height: 52px;
+    padding: 6px 14px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-left: 1px solid rgba(255,255,255,.06);
+    border-radius: 0 999px 999px 0;
+    background: #0C0C1C !important;
+    justify-content: center;
+}
+.luxen-shell .animation__text {
+    margin: 0 0 3px;
+    color: #F4F4FC;
+    font-size: 9px;
+}
+.luxen-shell .animation__progress { height: 4px; }
+.luxen-shell .controls__section {
+    position: fixed;
+    z-index: 10050;
+    left: 50%;
+    bottom: 36px;
+    width: min(90vw, 360px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transform: translateX(-50%);
+}
+.luxen-shell .controls__buttons {
+    width: 100%;
+    height: auto;
+    padding: 0;
+    justify-content: center;
+}
+.luxen-shell .controls__animation { width: 100%; height: 52px; }
+@keyframes luxen-run-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(230,57,80,.18); }
+    50% { box-shadow: 0 0 0 7px rgba(230,57,80,.08); }
+}
+@media (min-width: 1280px) {
+    .luxen-shell .luxen-module-page { padding: clamp(18px, 2vw, 30px); }
+}
+@media (min-width: 1024px) {
+    .luxen-shell .run-panel__container { width: var(--luxen-panel-width) !important; }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+    .luxen-shell .luxen-module-nav > button { padding-inline: 9px; font-size: 9px; }
+    .luxen-shell .luxen-module-page { padding: 16px; }
+    .luxen-shell .luxen-module-cards { gap: 9px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+    .luxen-shell[data-panel-open='true'] .luxen-workspace-content { padding-right: 0; }
+    .luxen-shell .luxen-panel-backdrop {
+        position: fixed;
+        z-index: 10010;
+        inset: 0;
+        display: block;
+        border: 0;
+        background: rgba(0, 0, 0, .48);
+        cursor: pointer;
+    }
+    .luxen-shell .luxen-panel-toggle { right: calc(85vw - 14px); }
+    .luxen-shell .luxen-module-nav > button {
+        min-width: 62px;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        padding: 3px 8px;
+        font-size: 8px;
+    }
+    .luxen-shell .luxen-nav-icon { font-size: 15px; }
+    .luxen-shell .luxen-module-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1023px) {
+    .luxen-shell .run-panel__container {
+        top: 0 !important;
+        bottom: 0 !important;
+        right: 0 !important;
+        width: 85vw !important;
+        max-width: 420px;
+        height: 100dvh !important;
+        z-index: 10030 !important;
+    }
+    .luxen-shell[data-panel-open='true'] .luxen-workspace-content { padding-right: 0; }
+    .luxen-shell .main__run-strategy-wrapper { left: 50% !important; }
+    .luxen-shell .controls__section { bottom: 36px; }
+}
+@media (max-width: 767px) {
+    .luxen-brandbar {
+        flex-basis: 52px;
+        min-height: 52px;
+        height: 52px;
+        padding: 5px 9px;
+    }
+    .luxen-brand-lockup { gap: 7px; min-width: 0; }
+    .luxen-brand-lockup strong { font-size: clamp(11px, 3.4vw, 15px); }
+    .luxen-brand-lockup small { font-size: 6px; letter-spacing: .1em; }
+    .luxen-brand-symbol { width: 32px; height: 32px; flex: 0 0 32px; }
+    .luxen-header-actions { gap: 5px; }
+    .luxen-auth-button { padding: 6px 8px; font-size: 9px; }
+    .luxen-module-nav { flex-basis: 42px; min-height: 42px; height: 42px; padding-inline: 4px; }
+    .luxen-module-nav > button {
+        min-width: 60px;
+        min-height: 42px;
+        flex-direction: column;
+        justify-content: center;
+        gap: 1px;
+        padding: 2px 7px;
+        font-size: 7px;
+    }
+    .luxen-nav-icon { font-size: 14px; }
+    .luxen-workspace-content { padding-bottom: 126px; }
+    .luxen-shell .luxen-module-page { padding: 15px 10px 26px; }
+    .luxen-shell .luxen-module-cards { grid-template-columns: minmax(0, 1fr); }
+    .luxen-shell .luxen-risk-disclaimer {
+        left: 8px;
+        bottom: 92px;
+        max-width: 34px;
+        width: 34px;
+        height: 34px;
+        justify-content: center;
+        padding: 0;
+        overflow: hidden;
+        font-size: 0;
+    }
+    .luxen-shell .luxen-risk-disclaimer span { font-size: 14px; }
+    .luxen-shell .luxen-panel-backdrop {
+        position: fixed;
+        z-index: 10010;
+        inset: 0;
+        display: block;
+        border: 0;
+        background: rgba(0,0,0,.5);
+    }
+    .luxen-shell .luxen-panel-toggle { right: calc(85vw - 14px); }
+    .luxen-shell .main__run-strategy-wrapper { width: min(90vw, 360px); }
+    .luxen-shell .animation__wrapper { width: 100%; }
+    .luxen-shell .animation__run-button,
+    .luxen-shell .animation__stop-button { min-width: 84px; padding-inline: 12px; }
+    .luxen-shell .animation__container { min-width: 0; flex: 1; padding-inline: 8px; }
+    .luxen-shell .animation__text { font-size: 8px; }
+    .luxen-shell .controls__section { width: min(90vw, 360px); }
+    .luxen-shell .luxen-statusbar { gap: 8px; padding-inline: 7px; }
+}
+@media (max-width: 420px) {
+    .luxen-shell .luxen-brand-lockup small { display: none; }
+    .luxen-shell .luxen-auth-button--signup { display: none; }
+    .luxen-shell .luxen-module-heading { gap: 10px; }
+    .luxen-shell .luxen-statusbar-language { font-size: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .luxen-shell .animation__wrapper,
+    .luxen-shell .main__run-strategy-wrapper,
+    .luxen-shell .luxen-workspace-content { transition: none !important; }
+    .luxen-shell .animation__stop-button { animation: none !important; }
+}
