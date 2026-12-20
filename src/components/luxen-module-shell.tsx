@@ -130,7 +130,7 @@ const ModuleLanding = ({ module, onOpenBuilder, onLoadFreeBot }: { module: Modul
 };
 
 const LuxenIntroLoader = () => {
-    const [visible, setVisible] = useState(false);
+    const [visible, setVisible] = useState(false);\n    const [exiting, setExiting] = useState(false);
     const [progress, setProgress] = useState(0);
     const [statusIndex, setStatusIndex] = useState(0);
     const statuses = ['Connecting to Volatility Markets...', 'Loading live market data...', 'Syncing your account...', 'Almost ready...'];
@@ -140,14 +140,14 @@ const LuxenIntroLoader = () => {
         const started = Date.now();
         const tick = window.setInterval(() => { const elapsed = Date.now() - started; setProgress(Math.min(96, Math.round(elapsed / 3300 * 96))); setStatusIndex(Math.min(3, Math.floor(elapsed / 850))); }, 100);
         let finished = false;
-        const finish = () => { if (finished) return; finished = true; window.setTimeout(() => { setProgress(100); window.setTimeout(() => setVisible(false), 500); }, Math.max(0, 2700 - (Date.now() - started))); };
+        const finish = () => { if (finished) return; finished = true; window.clearInterval(tick); window.setTimeout(() => { setProgress(100); setExiting(true); window.setTimeout(() => setVisible(false), 500); }, Math.max(0, 2700 - (Date.now() - started))); };
         if (document.readyState === 'complete') finish(); else window.addEventListener('load', finish, { once: true });
         const fallback = window.setTimeout(finish, 4200);
         return () => { window.clearInterval(tick); window.clearTimeout(fallback); window.removeEventListener('load', finish); };
     }, []);
     useEffect(() => { if (!visible) return; document.documentElement.classList.add('luxen-intro-lock'); return () => document.documentElement.classList.remove('luxen-intro-lock'); }, [visible]);
     if (!visible) return null;
-    return <div className='luxen-intro-overlay' role='status' aria-live='polite' aria-label='Preparing LUXEN PRO EMPIRE'>
+    return <div className={'luxen-intro-overlay' + (exiting ? ' is-exiting' : '')} role='status' aria-live='polite' aria-label='Preparing LUXEN PRO EMPIRE'>
         <div className='luxen-intro-candles' aria-hidden='true'>{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
         <div className='luxen-intro-ticker' aria-hidden='true'>VOLATILITY MARKETS <b>● CONNECTING</b>　 SYNTHETIC INDICES <b>● LIVE FEED</b>　 LUXEN PRO EMPIRE <b>● TRADING HUB</b></div>
         <div className='luxen-intro-card'>
