@@ -166,12 +166,54 @@ const LuxenIntroLoader = () => {
 };
 
 const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
-    const { dashboard, load_modal } = useStore();
+    const { dashboard, load_modal, run_panel } = useStore();
     const { is_dark_mode_on, setTheme } = useThemeSwitcher();
     const [activeModule, setActiveModule] = useState<ModuleId>(() =>
         window.location.hash.includes('bot_builder') ? 'bot-builder' : 'dashboard'
     );
     const [pendingBotImport, setPendingBotImport] = useState<{ xml: string; name: string } | null>(null);
+    const [statusTime, setStatusTime] = useState(() => new Date());
+    const [panelStateRestored, setPanelStateRestored] = useState(false);
+
+    useEffect(() => {
+        const timer = window.setInterval(() => setStatusTime(new Date()), 1000);
+        return () => window.clearInterval(timer);
+    }, []);
+
+    useEffect(() => {
+        try {
+            const savedPanelState = window.sessionStorage.getItem('luxen-run-panel-open');
+            if (savedPanelState === '1') run_panel.toggleDrawer(true);
+            if (savedPanelState === '0') run_panel.toggleDrawer(false);
+        } catch { /* session storage may be unavailable */ }
+        setPanelStateRestored(true);
+    }, [run_panel]);
+
+    useEffect(() => {
+        if (!panelStateRestored) return;
+        try { window.sessionStorage.setItem('luxen-run-panel-open', run_panel.is_drawer_open ? '1' : '0'); } catch { /* session storage may be unavailable */ }
+    }, [panelStateRestored, run_panel.is_drawer_open]);
+
+    useEffect(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape' && window.matchMedia('(max-width: 1023px)').matches && run_panel.is_drawer_open) {
+                run_panel.toggleDrawer(false);
+            }
+        };
+        const onRun = (event: MouseEvent) => {
+            const target = event.target as HTMLElement | null;
+            if (target?.closest('#db-animation__run-button')) {
+                run_panel.setActiveTabIndex(1);
+                run_panel.toggleDrawer(true);
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        document.addEventListener('click', onRun);
+        return () => {
+            document.removeEventListener('keydown', onKeyDown);
+            document.removeEventListener('click', onRun);
+        };
+    }, [run_panel, run_panel.is_drawer_open]);
 
     const selectModule = (id: ModuleId) => {
         setActiveModule(id);
@@ -262,7 +304,7 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
     }, [activeModule, pendingBotImport]);
 
     return (
-        <div className='luxen-shell' data-active-module={activeModule}>
+        <div className='luxen-shell' data-active-module={activeModule} data-panel-open={run_panel.is_drawer_open ? 'true' : 'false'}>
             <div className='luxen-sticky-header'>
             <header className='luxen-brandbar'>
                 <div className='luxen-brand-lockup'>
@@ -305,6 +347,13 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                     <ModuleLanding module={activeModule} onOpenBuilder={openBuilder} onLoadFreeBot={loadFreeBot} />
                 ) : null}
             </div>
+            <footer className='luxen-statusbar' aria-label='Workspace status'>
+                <span className='luxen-statusbar-connection'><i /> WORKSPACE</span>
+                <span className='luxen-statusbar-time'>GMT {statusTime.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+                <span className='luxen-statusbar-language'>🇬🇧 EN</span>
+                <button className='luxen-statusbar-fullscreen' type='button' aria-label='Toggle fullscreen' title='Toggle fullscreen' onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.(); }}>⛶</button>
+            </footer>
+            <button className='luxen-panel-toggle' type='button' aria-label={run_panel.is_drawer_open ? 'Hide panel' : 'Show panel'} title={run_panel.is_drawer_open ? 'Hide panel' : 'Show panel'} onClick={() => run_panel.toggleDrawer(!run_panel.is_drawer_open)}>{run_panel.is_drawer_open ? '»' : '«'}</button>
         </div>
     );
 };
