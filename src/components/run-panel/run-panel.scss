@@ -451,3 +451,48 @@
         }
     }
 }
+
+
+/* LUXEN docked performance drawer — retain Deriv Summary/Transactions/Journal components and store data. */
+.luxen-shell .run-panel__container {
+    position: fixed !important;
+    top: 151px !important;
+    right: 0 !important;
+    bottom: 28px !important;
+    width: clamp(300px, 28vw, 420px) !important;
+    height: auto !important;
+    max-height: none !important;
+    z-index: 10020 !important;
+}
+.luxen-shell .run-panel__container .dc-drawer__content,
+.luxen-shell .run-panel__container .run-panel__content {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden !important;
+    background: #07101D;
+    border-left: 1px solid rgba(255,255,255,.08);
+    box-shadow: -18px 0 42px rgba(0,0,0,.32);
+}
+.luxen-shell .run-panel__container .run-panel__content { display: flex; flex-direction: column; }
+.luxen-shell .run-panel__container .dc-tabs,
+.luxen-shell .run-panel__container .dc-tabs__content,
+.luxen-shell .run-panel__container .run-panel-tab__content {
+    min-height: 0;
+}
+.luxen-shell .run-panel__container .run-panel__stat { width: 100%; background: #07101D; }
+.luxen-shell .run-panel__container .run-panel__stat--tiles { grid-template: repeat(2,minmax(52px,auto)) / repeat(3,minmax(0,1fr)); }
+.luxen-shell .run-panel__container .run-panel__footer-button { width: calc(100% - 32px); margin: 10px 16px; }
+@media (max-width: 1023px) {
+    .luxen-shell .run-panel__container {
+        top: 0 !important;
+        bottom: 0 !important;
+        right: 0 !important;
+        width: 85vw !important;
+        height: 100dvh !important;
+        max-width: 420px;
+        z-index: 10030 !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .luxen-shell .run-panel__container { transition-duration: 0ms !important; }
+}
