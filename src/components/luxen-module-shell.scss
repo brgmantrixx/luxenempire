@@ -558,3 +558,44 @@ export default LuxenModuleShell;
     .luxen-shell .main__run-strategy-wrapper,
     .luxen-shell .main__run-strategy-wrapper .animation__container { transition: none !important; }
 }
+
+@media (max-width: 1023px) {
+    .luxen-shell .controls__section {
+        position: fixed !important;
+        left: 50%;
+        bottom: 18px !important;
+        width: min(92vw, 390px);
+        transform: translateX(-50%);
+        padding: 0;
+        border: 1px solid rgba(255,255,255,.1);
+        border-radius: 13px;
+        background: rgba(7,16,29,.96);
+        box-shadow: 0 12px 35px rgba(0,0,0,.48), 0 0 24px rgba(16,217,160,.12);
+        backdrop-filter: blur(14px);
+        z-index: 10050 !important;
+    }
+    .luxen-shell .controls__buttons {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 6px;
+        gap: 8px;
+    }
+    .luxen-shell .controls__run-button,
+    .luxen-shell .controls__stop-button {
+        flex: 0 0 34%;
+        width: 34%;
+        min-height: 38px;
+        border-radius: 9px !important;
+        font-size: 12px;
+        font-weight: 900;
+    }
+    .luxen-shell .controls__animation {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+        height: 38px;
+        border-radius: 8px;
+        background: #0C0C1C;
+    }
+}
