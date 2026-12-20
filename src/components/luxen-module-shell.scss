@@ -739,3 +739,24 @@ html.luxen-intro-lock,html.luxen-intro-lock body{overflow:hidden!important}
     .luxen-shell .luxen-workspace-content { transition: none !important; }
     .luxen-shell .animation__stop-button { animation: none !important; }
 }
+
+
+/* Fit the trading shell into Deriv's existing header/body/footer layout. */
+.layout:has(.luxen-shell) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+.layout:has(.luxen-shell) > .main-body {
+    min-height: 0;
+    overflow: hidden;
+}
+.layout:has(.luxen-shell) > .app-footer {
+    display: none !important;
+}
+.bot-dashboard.bot:has(.luxen-shell) {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
