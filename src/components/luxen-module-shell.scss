@@ -1380,3 +1380,131 @@ body:has(.luxen-shell) {
     .luxen-shell .luxen-live-feed-time { padding-left: 8px; }
     .luxen-shell .luxen-live-feed-error { max-width: 100%; flex-basis: 100%; }
 }
+
+
+/* Bot Builder: use the full space left by the Deriv header and LUXEN navigation.
+   Earlier generic workspace rules reserved large bottom paddings for mobile drawers;
+   those reservations are not needed in the Blockly canvas itself. */
+.layout:has(.luxen-shell) > .main-body {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: auto !important;
+}
+.layout:has(.luxen-shell) > .main-body > .bot-dashboard.bot:has(.luxen-shell) {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: 100% !important;
+}
+.luxen-shell[data-active-module='bot-builder'] {
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    grid-template-rows: auto minmax(0, 1fr) 28px !important;
+}
+.luxen-shell[data-active-module='bot-builder'] .luxen-workspace-content {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 6px 0 0 !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+}
+.luxen-shell[data-active-module='bot-builder'] .luxen-live-feed {
+    flex: 0 0 auto !important;
+    margin-bottom: 6px !important;
+}
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace > .main,
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .main__container,
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .main__container > .dc-tabs,
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .dc-tabs__content,
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .dc-tabs__content--main,
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .bot-builder,
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace #scratch_div {
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding-block-end: 0 !important;
+    box-sizing: border-box !important;
+}
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .main__container,
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .main__container > .dc-tabs,
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .dc-tabs__content,
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .dc-tabs__content--main,
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .bot-builder {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace #scratch_div {
+    position: relative !important;
+    flex: 1 1 0 !important;
+    width: 100vw !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace #scratch_div .injectionDiv,
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .injectionDiv {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: hidden !important;
+}
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .db-toolbox {
+    height: 100% !important;
+    min-height: 0 !important;
+}
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .db-toolbox__content,
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .db-toolbox__content-wrapper.active,
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .db-toolbox__category-menu {
+    min-height: 0 !important;
+    max-height: none !important;
+}
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .db-toolbox__category-menu {
+    height: 100% !important;
+    overflow-y: auto !important;
+}
+.luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .toolbar {
+    top: 0 !important;
+}
+.luxen-shell[data-active-module='bot-builder'] .luxen-header-actions {
+    display: none !important;
+}
+@media (max-width: 767px) {
+    .luxen-shell[data-active-module='bot-builder'] .luxen-workspace-content {
+        padding: 4px 0 0 !important;
+        overflow: hidden !important;
+    }
+    .luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace,
+    .luxen-shell[data-active-module='bot-builder'] .luxen-native-workspace .bot-builder {
+        padding: 0 !important;
+    }
+}
