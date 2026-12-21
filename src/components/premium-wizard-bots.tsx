@@ -147,7 +147,7 @@ const PremiumWizardBots = observer(({ onConfigureAndRun }: { onConfigureAndRun: 
 
     const executeWizard = useCallback(async () => {
         if (!activeWizard) return;
-        if (!connected || !api_base.api) {
+        if (!connected || !isAuthorized || !api_base.api) {
             setError('Connect and authorize your Deriv account before executing a Wizard bot.');
             return;
         }
@@ -284,8 +284,8 @@ const PremiumWizardBots = observer(({ onConfigureAndRun }: { onConfigureAndRun: 
                             <label>Stop loss<input type='number' min='0.01' step='0.01' value={configs[activeWizard].stopLoss} onChange={event => updateConfig(activeWizard, { stopLoss: event.target.value })} /></label>
                         </div>
                         <div className='luxen-wizard-rule-note'><b>Entry setup:</b> {activeWizard === 'OVER' ? 'Wait for last digit 2 → Digit Over ' + selectedStrategy.primary + ' · recovery Over ' + selectedStrategy.recovery + ' · 3 ticks' : 'Wait for last digit 4 → Digit Under ' + selectedStrategy.primary + ' · recovery Under ' + selectedStrategy.recovery + ' · 3 ticks'}. The bot is configured from the original U8 XML, not a blank replacement.</div>
-                        <button type='button' className='luxen-wizard-execute' disabled={isScanning || !connected} onClick={() => void executeWizard()}>{isScanning ? 'SCANNING ALL MARKETS…' : 'EXECUTE · SCAN & RUN BOT'}</button>
-                        {!connected && <small className='luxen-wizard-connect-hint'>Log in to Deriv before executing a Wizard bot.</small>}
+                        <button type='button' className='luxen-wizard-execute' disabled={isScanning || !connected || !isAuthorized} onClick={() => void executeWizard()}>{isScanning ? 'SCANNING ALL MARKETS…' : 'EXECUTE · SCAN & RUN BOT'}</button>
+                        {!connected && <small className='luxen-wizard-connect-hint'>Authorize your Deriv account before executing a Wizard bot.</small>}
                     </section>
                 </div>
             )}
