@@ -458,3 +458,12 @@
         margin-inline-start: 0.4rem;
     }
 }
+
+
+/* Reduce dashboard whitespace while retaining the original dashboard widgets. */
+.tab__dashboard__content{@media (min-width:1024px){padding:clamp(18px,2.2vw,36px) clamp(18px,3vw,60px) 0!important;}}
+.tab__dashboard__description{@media (min-width:1024px){margin-bottom:clamp(12px,1.5vw,24px)!important;}}
+.tab__dashboard__table__tiles{padding:clamp(10px,1.4vw,20px)!important;}
+.tab__dashboard__table__block{padding-inline-end:clamp(8px,1.4vw,20px)!important;}
+.tab__dashboard__table__images{padding:10px!important;margin-bottom:6px!important;}
+.tab__dashboard__header .subtitle{margin-top:8px!important;margin-bottom:6px!important;}
