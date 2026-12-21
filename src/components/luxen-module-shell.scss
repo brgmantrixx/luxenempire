@@ -872,3 +872,8 @@ body:has(.luxen-shell) .app-header { display: none !important; }
     .luxen-shell .luxen-nav-icon { display: none; }
     .luxen-shell .luxen-auth-button { padding-inline: 6px; font-size: 8px; }
 }
+
+/* Correct the grid's former 100px minimum header row, which left a blank band below the 44px bar. */
+.luxen-shell {
+    grid-template-rows: 44px minmax(0, 1fr) 28px !important;
+}
