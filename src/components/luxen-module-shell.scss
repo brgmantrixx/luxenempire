@@ -1526,7 +1526,7 @@ body:has(.luxen-shell) {
 }
 .luxen-shell .luxen-free-bot-grid {
     display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)) !important;
     gap: 16px !important;
     align-items: stretch !important;
 }
@@ -1575,6 +1575,7 @@ body:has(.luxen-shell) {
     display: grid !important;
     place-items: center;
     flex: 0 0 44px;
+    box-sizing: border-box;
     width: 44px !important;
     height: 44px !important;
     padding: 10px;
