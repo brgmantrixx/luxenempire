@@ -473,13 +473,13 @@ const BulkTrader = observer(() => {
                         <label className='bulk-field'>CONTRACT TYPE<select value={config.contractType} onChange={event => updateConfig({ contractType: event.target.value as ContractMode })}><option value='OVER'>Over</option><option value='UNDER'>Under</option><option value='MATCH'>Matches</option><option value='DIFFERS'>Differs</option><option value='EVEN'>Even</option><option value='ODD'>Odd</option></select></label>
                         <label className='bulk-field'>PREDICTION / BARRIER<input type='number' min='0' max='9' value={config.prediction} onChange={event => updateConfig({ prediction: Math.max(0, Math.min(9, Number(event.target.value))) })} disabled={config.autoLock} /></label>
                         <label className='bulk-field'>BASE STAKE<input type='number' min='0.35' step='0.01' value={config.baseStake} onChange={event => updateConfig({ baseStake: event.target.value })} /></label>
-                        <label className='bulk-field'>MARTINGALE MULTIPLIER<input type='number' min='1' step='0.1' value={config.multiplier} onChange={event => updateConfig({ multiplier: event.target.value })} /></label>
-                        <label className='bulk-field'>LOSS / STEP CAP<input type='number' min='0' max='10' value={config.lossCap} onChange={event => updateConfig({ lossCap: event.target.value })} /></label>
+                        <label className='bulk-field'>MARTINGALE MULTIPLIER<input type='number' min='1' step='0.1' max='3' value={config.multiplier} onChange={event => updateConfig({ multiplier: event.target.value })} /></label>
+                        <label className='bulk-field'>LOSS / STEP CAP<input type='number' min='0' max='5' value={config.lossCap} onChange={event => updateConfig({ lossCap: event.target.value })} /></label>
                         <label className='bulk-field'>NO. OF TRADES<input type='number' min='1' max='100' value={config.tradeCount} onChange={event => updateConfig({ tradeCount: event.target.value })} /></label>
                         <label className='bulk-field'>TAKE PROFIT<input type='number' min='0' step='0.01' value={config.takeProfit} onChange={event => updateConfig({ takeProfit: event.target.value })} /></label>
                         <label className='bulk-field'>STOP LOSS<input type='number' min='0' step='0.01' value={config.stopLoss} onChange={event => updateConfig({ stopLoss: event.target.value })} /></label>
                     </div>
-                    <p className='bulk-config-note'>Settings are stored in this browser. This scanner build reads live Deriv data; it does not place orders or apply martingale stakes.</p>
+                    <p className='bulk-config-note'>Settings are stored in this browser. Run Bulk places confirmed 1-tick digit contracts on the active Deriv account; the loss-step cap is limited to 5 and TP/SL limits are checked between settled contracts.</p>
                 </section>
 
                 <section className='bulk-panel bulk-feed'>
@@ -500,8 +500,6 @@ const BulkTrader = observer(() => {
             <section className='bulk-panel bulk-log-panel'><div className='bulk-panel-head'><div><span className='bulk-kicker'>SYSTEM EVENT STREAM</span><h2>LIVE SCAN LOG</h2></div><span className='bulk-telemetry-tag'>LATEST 8 EVENTS</span></div><div className='bulk-log-list'>{scanLog.map((entry, index) => <p key={entry + index}><i />{entry}</p>)}</div></section>
         </main>
     );
-};
-
 });
 
 export default BulkTrader;
