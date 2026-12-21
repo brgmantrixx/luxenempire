@@ -83,6 +83,40 @@ const buildConfiguredXml = (source: string, market: Market, side: WizardSide, co
         field.textContent = side === 'OVER' ? 'DIGITOVER' : 'DIGITUNDER';
     });
 
+    // Replace U8's random pre-purchase selector with the requested live last-digit entry gate.
+    // Keep its original initialization, prediction/recovery ladder, and after-purchase money management.
+    const namespace = documentXml.documentElement.namespaceURI || 'https://developers.google.com/blockly/xml';
+    const make = (tag: string, attrs: Record<string, string> = {}, textValue?: string) => {
+        const element = documentXml.createElementNS(namespace, tag);
+        Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value));
+        if (textValue !== undefined) element.textContent = textValue;
+        return element;
+    };
+    const beforePurchase = Array.from(documentXml.getElementsByTagName('statement')).find(item => item.getAttribute('name') === 'BEFOREPURCHASE_STACK');
+    if (!beforePurchase) throw new Error('The NEXUS U8 template is missing its before-purchase entry stack.');
+    while (beforePurchase.firstChild) beforePurchase.removeChild(beforePurchase.firstChild);
+    const entryDigit = side === 'OVER' ? 2 : 4;
+    const entryIf = make('block', { type: 'controls_if', id: 'luxen_wizard_entry_gate' });
+    const condition = make('value', { name: 'IF0' });
+    const compare = make('block', { type: 'logic_compare', id: 'luxen_wizard_entry_compare' });
+    compare.appendChild(make('field', { name: 'OP' }, 'EQ'));
+    const left = make('value', { name: 'A' });
+    left.appendChild(make('block', { type: 'last_digit', id: 'luxen_wizard_live_last_digit' }));
+    const right = make('value', { name: 'B' });
+    const number = make('block', { type: 'math_number', id: 'luxen_wizard_entry_number' });
+    number.appendChild(make('field', { name: 'NUM' }, String(entryDigit)));
+    right.appendChild(number);
+    compare.appendChild(left);
+    compare.appendChild(right);
+    condition.appendChild(compare);
+    entryIf.appendChild(condition);
+    const purchaseStatement = make('statement', { name: 'DO0' });
+    const purchase = make('block', { type: 'purchase', id: 'luxen_wizard_entry_purchase' });
+    purchase.appendChild(make('field', { name: 'PURCHASE_LIST' }, side === 'OVER' ? 'DIGITOVER' : 'DIGITUNDER'));
+    purchaseStatement.appendChild(purchase);
+    entryIf.appendChild(purchaseStatement);
+    beforePurchase.appendChild(entryIf);
+
     return new XMLSerializer().serializeToString(documentXml);
 };
 
@@ -247,7 +281,7 @@ const PremiumWizardBots = observer(({ onConfigureAndRun }: { onConfigureAndRun: 
                             <label>Take profit<input type='number' min='0.01' step='0.01' value={configs[activeWizard].takeProfit} onChange={event => updateConfig(activeWizard, { takeProfit: event.target.value })} /></label>
                             <label>Stop loss<input type='number' min='0.01' step='0.01' value={configs[activeWizard].stopLoss} onChange={event => updateConfig(activeWizard, { stopLoss: event.target.value })} /></label>
                         </div>
-                        <div className='luxen-wizard-rule-note'><b>Entry setup:</b> {activeWizard === 'OVER' ? 'Digit Over ' + selectedStrategy.primary + ' · recovery Over ' + selectedStrategy.recovery + ' · 3 ticks' : 'Digit Under ' + selectedStrategy.primary + ' · recovery Under ' + selectedStrategy.recovery + ' · 3 ticks'}. The bot is configured from the original U8 XML, not a blank replacement.</div>
+                        <div className='luxen-wizard-rule-note'><b>Entry setup:</b> {activeWizard === 'OVER' ? 'Wait for last digit 2 → Digit Over ' + selectedStrategy.primary + ' · recovery Over ' + selectedStrategy.recovery + ' · 3 ticks' : 'Wait for last digit 4 → Digit Under ' + selectedStrategy.primary + ' · recovery Under ' + selectedStrategy.recovery + ' · 3 ticks'}. The bot is configured from the original U8 XML, not a blank replacement.</div>
                         <button type='button' className='luxen-wizard-execute' disabled={isScanning || !connected} onClick={() => void executeWizard()}>{isScanning ? 'SCANNING ALL MARKETS…' : 'EXECUTE · SCAN & RUN BOT'}</button>
                         {!connected && <small className='luxen-wizard-connect-hint'>Log in to Deriv before executing a Wizard bot.</small>}
                     </section>
