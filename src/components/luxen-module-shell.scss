@@ -788,7 +788,7 @@ html.luxen-intro-lock,html.luxen-intro-lock body{overflow:hidden!important}
 @media(max-width:420px){.luxen-module-cards{grid-template-columns:1fr!important}.luxen-free-bot-grid{grid-template-columns:1fr!important}}
 
 /* Unified 44px LUXEN bar: all editable app chrome lives in the project shell. */
-body:has(.luxen-shell) .app-header { display: none !important; }
+/* Preserve Deriv's native workspace/module structure; hide only duplicate auth controls if scoped safely. */
 .luxen-shell .luxen-sticky-header { min-height: 0 !important; }
 .luxen-shell .luxen-unified-topbar {
     display: flex !important;
