@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { generateOAuthURL } from '@/components/shared';
 import AnalysisTool from './analysis-tool';
 import BulkTrader from './bulk-trader';
+import PremiumWizardBots from './premium-wizard-bots';
 import useThemeSwitcher from '@/hooks/useThemeSwitcher';
 import { useStore } from '@/hooks/useStore';
 import './luxen-module-shell.scss';
@@ -172,7 +173,7 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
     const [activeModule, setActiveModule] = useState<ModuleId>(() =>
         window.location.hash.includes('bot_builder') ? 'bot-builder' : 'dashboard'
     );
-    const [pendingBotImport, setPendingBotImport] = useState<{ xml: string; name: string } | null>(null);
+    const [pendingBotImport, setPendingBotImport] = useState<{ xml: string; name: string; executeAfterLoad?: boolean } | null>(null);
     const [statusTime, setStatusTime] = useState(() => new Date());
     const [panelStateRestored, setPanelStateRestored] = useState(false);
 
@@ -227,6 +228,13 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
 
     const openBuilder = () => selectModule('bot-builder');
 
+    const configureAndRunPremiumBot = (xml: string, botName: string) => {
+        setPendingBotImport({ xml, name: botName, executeAfterLoad: true });
+        dashboard.setActiveTab(1);
+        setActiveModule('bot-builder');
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#bot_builder`);
+    };
+
     const handleLogin = async () => {
         try {
             const oauthUrl = await generateOAuthURL();
@@ -244,7 +252,7 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
 
             // Queue the import, reveal the existing Bot Builder, then let its Blockly
             // workspace finish its visible layout before replacing its current blocks.
-            setPendingBotImport({ xml: xmlText, name: botName });
+            setPendingBotImport({ xml: xmlText, name: botName, executeAfterLoad: false });
             selectModule('bot-builder');
         } catch (error) {
             window.alert(error instanceof Error ? error.message : 'Unable to retrieve this bot configuration.');
@@ -286,6 +294,13 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                 Blockly.svgResize?.(workspace);
                 workspace.render?.();
                 workspace.scrollCenter?.();
+                if (pendingBotImport.executeAfterLoad) {
+                    window.setTimeout(() => {
+                        const runButton = document.querySelector('#db-animation__run-button') as HTMLButtonElement | null;
+                        if (runButton) runButton.click();
+                        else window.alert('The configured NEXUS U8 bot was loaded, but the Deriv Run button was not ready. Review the Bot Builder and press Run.');
+                    }, 900);
+                }
                 setPendingBotImport(null);
             } catch (error) {
                 setPendingBotImport(null);
@@ -341,6 +356,8 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                 </div>
                 {activeModule === 'analysis-tool' ? (
                     <AnalysisTool />
+                ) : activeModule === 'premium-bot' ? (
+                    <PremiumWizardBots onConfigureAndRun={configureAndRunPremiumBot} />
                 ) : activeModule !== 'dashboard' && activeModule !== 'bot-builder' && activeModule !== 'bulk-trader' ? (
                     <ModuleLanding module={activeModule} onOpenBuilder={openBuilder} onLoadFreeBot={loadFreeBot} />
                 ) : null}
