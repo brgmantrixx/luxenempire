@@ -3,6 +3,7 @@ import { generateOAuthURL } from '@/components/shared';
 import AnalysisTool from './analysis-tool';
 import BulkTrader from './bulk-trader';
 import PremiumWizardBots from './premium-wizard-bots';
+import LiveDerivFeed from './live-deriv-feed';
 import useThemeSwitcher from '@/hooks/useThemeSwitcher';
 import { useStore } from '@/hooks/useStore';
 import './luxen-module-shell.scss';
@@ -350,6 +351,7 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
             </div>
             <div className='luxen-workspace-content'>
                 <LuxenIntroLoader />
+                <LiveDerivFeed />
                 {activeModule === 'dashboard' && <section className='luxen-hero-reveal' aria-label='Welcome'><p>GOOD {new Date().getHours() < 12 ? 'MORNING' : new Date().getHours() < 18 ? 'AFTERNOON' : 'EVENING'}</p><h1>Welcome to <span>LUXEN PRO</span> <em>EMPIRE</em><i aria-hidden='true' /></h1><small>Your intelligent gateway to the markets.</small></section>}
                 <div className={`luxen-native-workspace ${activeModule !== 'dashboard' && activeModule !== 'bot-builder' ? 'is-module-inactive' : ''}`}>
                     {children}
