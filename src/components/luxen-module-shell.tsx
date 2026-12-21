@@ -3,6 +3,7 @@ import AnalysisTool from './analysis-tool';
 import BulkTrader from './bulk-trader';
 import PremiumWizardBots from './premium-wizard-bots';
 import LiveDerivFeed from './live-deriv-feed';
+import RunPanel from './run-panel';
 import useThemeSwitcher from '@/hooks/useThemeSwitcher';
 import { useStore } from '@/hooks/useStore';
 import './luxen-module-shell.scss';
@@ -383,6 +384,9 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                     <BulkTrader />
                 </div>
             </div>
+            {/* Keep Deriv's native Summary / Transactions / Journal drawer mounted outside
+                the module workspace, which is display:none when a LUXEN module is active. */}
+            <RunPanel />
             <footer className='luxen-statusbar' aria-label='Workspace status'>
                 <span className='luxen-statusbar-connection'><i /> WORKSPACE</span>
                 <span className='luxen-statusbar-time'>GMT {statusTime.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
