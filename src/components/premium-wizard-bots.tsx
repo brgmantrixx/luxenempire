@@ -58,25 +58,28 @@ const buildConfiguredXml = (source: string, market: Market, side: WizardSide, co
     const documentXml = parser.parseFromString(source, 'text/xml');
     if (documentXml.querySelector('parsererror')) throw new Error('The LUXEN PRO NEXUS U8 template is not valid Blockly XML.');
 
-    const setField = (selector: string, value: string) => {
-        const field = documentXml.querySelector(selector);
-        if (!field) throw new Error('The U8 template is missing a required Blockly field: ' + selector);
+    const blocks = Array.from(documentXml.getElementsByTagName('block'));
+    const fields = Array.from(documentXml.getElementsByTagName('field'));
+    const setNamedField = (name: string, value: string, blockId?: string) => {
+        const owner = blockId ? blocks.find(block => block.getAttribute('id') === blockId) : documentXml;
+        const field = owner ? Array.from(owner.getElementsByTagName('field')).find(item => item.getAttribute('name') === name) : undefined;
+        if (!field) throw new Error('The U8 template is missing Blockly field ' + name + (blockId ? ' in ' + blockId : '') + '.');
         field.textContent = value;
     };
-    setField('field[name="SYMBOL_LIST"]', market.symbol);
-    setField('field[name="TYPE_LIST"]', side === 'OVER' ? 'DIGITOVER' : 'DIGITUNDER');
-    setField('block[id="blk0046"] field[name="NUM"]', '3');
-    setField('block[id="blk0025"] field[name="NUM"]', String(Number(config.stake)));
-    setField('block[id="blk0026"] field[name="NUM"]', String(Number(config.stake)));
-    setField('block[id="blk0027"] field[name="NUM"]', String(Number(config.takeProfit)));
-    setField('block[id="blk0028"] field[name="NUM"]', String(Number(config.stopLoss)));
-    setField('block[id="blk0102"] field[name="NUM"]', String(Number(config.martingale)));
+    setNamedField('SYMBOL_LIST', market.symbol);
+    setNamedField('TYPE_LIST', side === 'OVER' ? 'DIGITOVER' : 'DIGITUNDER');
+    setNamedField('NUM', '3', 'blk0046');
+    setNamedField('NUM', String(Number(config.stake)), 'blk0025');
+    setNamedField('NUM', String(Number(config.stake)), 'blk0026');
+    setNamedField('NUM', String(Number(config.takeProfit)), 'blk0027');
+    setNamedField('NUM', String(Number(config.stopLoss)), 'blk0028');
+    setNamedField('NUM', String(Number(config.martingale)), 'blk0102');
 
     const predictionFields = ['blk0004', 'blk0008', 'blk0012', 'blk0016', 'blk0017'];
     predictionFields.forEach((id, index) => {
-        setField('block[id="' + id + '"] field[name="NUM"]', String(index === 0 ? strategy.primary : strategy.recovery));
+        setNamedField('NUM', String(index === 0 ? strategy.primary : strategy.recovery), id);
     });
-    documentXml.querySelectorAll('field[name="PURCHASE_LIST"]').forEach(field => {
+    fields.filter(field => field.getAttribute('name') === 'PURCHASE_LIST').forEach(field => {
         field.textContent = side === 'OVER' ? 'DIGITOVER' : 'DIGITUNDER';
     });
 
