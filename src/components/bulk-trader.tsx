@@ -142,7 +142,7 @@ const BulkTrader = observer(() => {
                     /^(R_\d+|1HZ\d+V)$/.test(String(item.symbol || '')))
                 .map((item: any) => ({ symbol: String(item.symbol), name: String(item.display_name || item.symbol) }))
                 .filter((item: Market) => item.symbol);
-            const unique = Array.from(new Map(markets.map((market: Market) => [market.symbol, market])).values()) as Market[];
+            const unique = Array.from(new Map<string, Market>(markets.map((market: Market) => [market.symbol, market] as [string, Market])).values());
             setAvailableMarkets(unique);
             setScannerState(unique.length ? 'LIVE MARKET LIST READY' : 'NO VOLATILITY INDICES RETURNED');
             addLog('Deriv returned ' + unique.length + ' volatility indices');
