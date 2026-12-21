@@ -1207,3 +1207,71 @@ body:has(.luxen-shell) {
         padding: 2px 10px 96px !important;
     }
 }
+
+
+/* Enlarged module navigation: full labels are prominent and evenly occupy the desktop header. */
+.luxen-shell {
+    grid-template-rows: 56px minmax(0, 1fr) 28px !important;
+}
+.luxen-shell .luxen-sticky-header,
+.luxen-shell .luxen-unified-topbar,
+.luxen-shell .luxen-module-nav,
+.luxen-shell .luxen-module-nav > button {
+    min-height: 56px !important;
+    height: 56px !important;
+}
+.luxen-shell .luxen-unified-topbar {
+    gap: 12px !important;
+    padding-inline: 14px !important;
+}
+.luxen-shell .luxen-brand-lockup strong { font-size: 15px !important; }
+.luxen-shell .luxen-module-nav {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    justify-content: space-evenly !important;
+    gap: 4px !important;
+    padding-inline: 8px !important;
+}
+.luxen-shell .luxen-module-nav > button {
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+    min-width: max-content !important;
+    padding-inline: clamp(10px, 1.2vw, 19px) !important;
+    font-size: clamp(13px, 1vw, 15px) !important;
+    font-weight: 800 !important;
+    letter-spacing: .025em !important;
+}
+.luxen-shell .luxen-module-nav > button > span:last-child {
+    font-size: inherit !important;
+    line-height: 1.1;
+}
+.luxen-shell .luxen-header-actions { gap: 7px !important; }
+.luxen-shell .luxen-auth-button {
+    min-height: 30px !important;
+    height: 30px !important;
+    padding-inline: 11px !important;
+    font-size: 10px !important;
+}
+@media (max-width: 900px) {
+    .luxen-shell { grid-template-rows: 52px minmax(0, 1fr) 28px !important; }
+    .luxen-shell .luxen-sticky-header,
+    .luxen-shell .luxen-unified-topbar,
+    .luxen-shell .luxen-module-nav,
+    .luxen-shell .luxen-module-nav > button {
+        min-height: 52px !important;
+        height: 52px !important;
+    }
+    .luxen-shell .luxen-module-nav { justify-content: flex-start !important; }
+    .luxen-shell .luxen-module-nav > button { flex: 0 0 auto !important; padding-inline: 12px !important; }
+}
+@media (max-width: 600px) {
+    .luxen-shell { grid-template-rows: 48px minmax(0, 1fr) 28px !important; }
+    .luxen-shell .luxen-sticky-header,
+    .luxen-shell .luxen-unified-topbar,
+    .luxen-shell .luxen-module-nav,
+    .luxen-shell .luxen-module-nav > button {
+        min-height: 48px !important;
+        height: 48px !important;
+    }
+    .luxen-shell .luxen-module-nav > button { font-size: 12px !important; padding-inline: 10px !important; }
+}
