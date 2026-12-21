@@ -877,3 +877,6 @@ body:has(.luxen-shell) .app-header { display: none !important; }
 .luxen-shell {
     grid-template-rows: 44px minmax(0, 1fr) 28px !important;
 }
+
+/* Keep both auth actions visible at the narrowest breakpoints too. */
+.luxen-shell .luxen-auth-button--signup { display: inline-flex !important; }
