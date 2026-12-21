@@ -880,3 +880,116 @@ html.luxen-intro-lock,html.luxen-intro-lock body{overflow:hidden!important}
 
 /* Keep both auth actions visible at the narrowest breakpoints too. */
 .luxen-shell .luxen-auth-button--signup { display: inline-flex !important; }
+
+/* Shared workspace presentation: desktop workspaces use a centered 16:9 canvas. */
+@media (min-width: 768px) {
+    .luxen-shell .luxen-workspace-content {
+        width: min(100%, calc((100dvh - 72px) * 16 / 9));
+        height: auto !important;
+        min-height: 0;
+        max-height: calc(100dvh - 72px);
+        aspect-ratio: 16 / 9;
+        margin-inline: auto;
+        justify-self: center;
+        align-self: center;
+    }
+
+    .luxen-shell .luxen-native-workspace {
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .luxen-shell .luxen-analysis {
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    .luxen-shell .luxen-module-page {
+        width: 100%;
+        min-height: 100%;
+    }
+}
+
+/* Keep the workspace full-width and naturally scrollable on phones/tablets. */
+@media (max-width: 767px) {
+    .luxen-shell .luxen-workspace-content {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        aspect-ratio: auto;
+        margin: 0;
+        justify-self: stretch;
+        align-self: stretch;
+    }
+}
+
+/* Apply the compact 44px header treatment to the actual LUXEN shell elements. */
+.luxen-shell .luxen-unified-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    flex-wrap: nowrap;
+}
+.luxen-shell .luxen-brand-lockup {
+    min-width: 0;
+}
+.luxen-shell .luxen-brand-lockup strong {
+    font-size: 14px;
+}
+.luxen-shell .luxen-module-nav {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+}
+.luxen-shell .luxen-module-nav > button {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.luxen-shell .luxen-auth-button {
+    padding: 4px 12px;
+    font-size: 12px;
+}
+
+/* Only suppress a legacy second row inside the custom sticky header.
+   Do not hide Deriv's native .main-header/.app-header workspace structure. */
+.luxen-shell .luxen-sticky-header > .main-header {
+    display: none !important;
+}
+
+@media (max-width: 900px) {
+    .luxen-shell .luxen-module-nav {
+        justify-content: flex-start;
+    }
+}
+@media (max-width: 600px) {
+    .luxen-shell .luxen-unified-topbar {
+        gap: 6px;
+        padding-inline: 6px;
+    }
+    .luxen-shell .luxen-brand-lockup strong {
+        font-size: 10px;
+    }
+    .luxen-shell .luxen-module-nav > button {
+        padding: 6px 8px;
+        font-size: 10px;
+    }
+    .luxen-shell .luxen-auth-button {
+        padding: 4px 8px;
+        font-size: 9px;
+    }
+}
