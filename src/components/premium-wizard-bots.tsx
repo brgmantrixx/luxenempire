@@ -117,7 +117,7 @@ const PremiumWizardBots = observer(({ onConfigureAndRun }: { onConfigureAndRun: 
         }
         const config = configs[activeWizard];
         const numeric = [config.stake, config.martingale, config.takeProfit, config.stopLoss].map(Number);
-        if (numeric.some(value => !Number.isFinite(value) || value <= 0) || numeric[1] < 1 || numeric[1] > 5) {
+        if (numeric.some(value => !Number.isFinite(value) || value <= 0) || numeric[0] < 0.35 || numeric[1] < 1 || numeric[1] > 5) {
             setError('Enter positive stake, martingale, take-profit and stop-loss values. Martingale multiplier must be between 1 and 5.');
             return;
         }
@@ -135,7 +135,7 @@ const PremiumWizardBots = observer(({ onConfigureAndRun }: { onConfigureAndRun: 
                 .filter((item: any) => /volatility|jump/i.test(String(item.display_name || item.submarket || item.market || '')) || /^(R_\d+|1HZ\d+V)$/.test(String(item.symbol || '')))
                 .map((item: any) => ({ symbol: String(item.symbol), name: String(item.display_name || item.symbol) }))
                 .filter((item: Market) => item.symbol);
-            const unique = Array.from(new Map(markets.map(item => [item.symbol, item])).values());
+            const unique = Array.from(new Map<string, Market>(markets.map(item => [item.symbol, item] as [string, Market])).values());
             if (!unique.length) throw new Error('Deriv did not return any supported Volatility or Jump indices.');
             addLog('Loaded ' + unique.length + ' Volatility / Jump instruments.');
 
@@ -155,7 +155,7 @@ const PremiumWizardBots = observer(({ onConfigureAndRun }: { onConfigureAndRun: 
                         const recentTicks = ticks.slice(-half);
                         const previous = pct(previousTicks, digits);
                         const recent = pct(recentTicks, digits);
-                        const individualPass = digits.every(digit => pct(recentTicks, [digit]) < 10);
+                        const individualPass = digits.every(digit => pct(ticks, [digit]) < 10);
                         if (individualPass && recent < previous) return { market, recent, previous, decline: previous - recent };
                         return null;
                     } catch (scanError) {
