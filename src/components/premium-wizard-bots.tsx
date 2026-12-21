@@ -6,7 +6,7 @@ import { useApiBase } from '@/hooks/useApiBase';
 import './premium-wizard-bots.scss';
 
 type WizardSide = 'OVER' | 'UNDER';
-type Market = { symbol: string; name: string };
+type Market = { symbol: string; name: string; market: string; submarket: string };
 type Tick = { digit: number; quote: number; epoch: number };
 type Strategy = { label: string; primary: number; recovery: number };
 type BotConfig = {
@@ -66,6 +66,8 @@ const buildConfiguredXml = (source: string, market: Market, side: WizardSide, co
         if (!field) throw new Error('The U8 template is missing Blockly field ' + name + (blockId ? ' in ' + blockId : '') + '.');
         field.textContent = value;
     };
+    setNamedField('MARKET_LIST', market.market);
+    setNamedField('SUBMARKET_LIST', market.submarket);
     setNamedField('SYMBOL_LIST', market.symbol);
     setNamedField('TYPE_LIST', side === 'OVER' ? 'DIGITOVER' : 'DIGITUNDER');
     setNamedField('NUM', '3', 'blk0046');
@@ -167,7 +169,7 @@ const PremiumWizardBots = observer(({ onConfigureAndRun }: { onConfigureAndRun: 
             if (marketResponse?.error) throw new Error(marketResponse.error.message);
             const markets: Market[] = (marketResponse?.active_symbols || [])
                 .filter((item: any) => /volatility|jump/i.test(String(item.display_name || item.submarket || item.market || '')) || /^(R_\d+|1HZ\d+V)$/.test(String(item.symbol || '')))
-                .map((item: any) => ({ symbol: String(item.symbol), name: String(item.display_name || item.symbol) }))
+                .map((item: any) => ({ symbol: String(item.symbol), name: String(item.display_name || item.symbol), market: String(item.market || 'synthetic_index'), submarket: String(item.submarket || 'random_index') }))
                 .filter((item: Market) => item.symbol);
             const unique = Array.from(new Map<string, Market>(markets.map(item => [item.symbol, item] as [string, Market])).values());
             if (!unique.length) throw new Error('Deriv did not return any supported Volatility or Jump indices.');
