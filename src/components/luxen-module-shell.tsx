@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { generateOAuthURL } from '@/components/shared';
 import AnalysisTool from './analysis-tool';
+import BulkTrader from './bulk-trader';
 import useThemeSwitcher from '@/hooks/useThemeSwitcher';
 import { useStore } from '@/hooks/useStore';
 import './luxen-module-shell.scss';
@@ -340,6 +341,8 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                 </div>
                 {activeModule === 'analysis-tool' ? (
                     <AnalysisTool />
+                ) : activeModule === 'bulk-trader' ? (
+                    <BulkTrader />
                 ) : activeModule !== 'dashboard' && activeModule !== 'bot-builder' ? (
                     <ModuleLanding module={activeModule} onOpenBuilder={openBuilder} onLoadFreeBot={loadFreeBot} />
                 ) : null}
