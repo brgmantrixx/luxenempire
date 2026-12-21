@@ -93,7 +93,6 @@ const BulkTrader = observer(() => {
     const [scanLog, setScanLog] = useState<string[]>(['Scanner initialized · waiting for Deriv session']);
     const [isScanning, setIsScanning] = useState(true);
     const [lastScanAt, setLastScanAt] = useState<number | null>(null);
-    const [lastTickAt, setLastTickAt] = useState<number | null>(null);
     const [scanCycle, setScanCycle] = useState(0);
     const [isExecuting, setIsExecuting] = useState(false);
     const [executionStatus, setExecutionStatus] = useState('ORDER ENGINE STANDBY');
@@ -228,7 +227,6 @@ const BulkTrader = observer(() => {
             const epoch = Number(tick.epoch);
             if (!Number.isFinite(quote) || !Number.isFinite(epoch)) return;
             setSelectedTicks(previous => [...previous, { quote, epoch, digit: digitFromQuote(quote, Number(tick.pip_size ?? 2)) }].slice(-30));
-            setLastTickAt(Date.now());
         });
         api.send({ ticks_history: selectedMarket.symbol, count: 30, end: 'latest', style: 'ticks', subscribe: 1 }).then((response: any) => {
             if (!mounted) {
@@ -238,7 +236,6 @@ const BulkTrader = observer(() => {
             if (response?.error) throw new Error(response.error.message || 'Selected tick feed failed');
             setSelectedTicks(getTicks(response?.history, Number(response?.pip_size ?? 2)).slice(-30));
             subscriptionId = response?.subscription?.id;
-            setLastTickAt(Date.now());
         }).catch((error: any) => {
             if (mounted) {
                 setScannerError(errorText(error, 'Selected tick feed failed'));
@@ -254,7 +251,6 @@ const BulkTrader = observer(() => {
 
     const bestPick = scanResults[0];
     const latestTick = selectedTicks[selectedTicks.length - 1];
-    const latency = lastTickAt ? Math.max(0, Date.now() - lastTickAt) : null;
     const predictionLabel = bestPick && bestPick.market.symbol === config.selectedSymbol
         ? String(bestPick.prediction)
         : String(config.prediction);
@@ -318,7 +314,7 @@ const BulkTrader = observer(() => {
         const totalTrades = Number(config.tradeCount);
         const takeProfit = Number(config.takeProfit);
         const stopLoss = Number(config.stopLoss);
-        if (!Number.isFinite(base) || base <= 0 || !Number.isFinite(multiplier) || multiplier < 1 ||
+        if (!Number.isFinite(base) || base <= 0 || !Number.isFinite(multiplier) || multiplier < 1 || multiplier > 3 ||
             !Number.isInteger(cap) || cap < 0 || cap > 5 || !Number.isInteger(totalTrades) ||
             totalTrades < 1 || totalTrades > 100 || !Number.isFinite(takeProfit) || takeProfit < 0 ||
             !Number.isFinite(stopLoss) || stopLoss < 0 || (!takeProfit && !stopLoss)) {
@@ -417,13 +413,13 @@ const BulkTrader = observer(() => {
                 } else {
                     lossTotal += 1;
                     setLosses(lossTotal);
-                    step += 1;
-                    setMartingaleStep(step);
-                    addDispatchLog('LOSS · ' + tradeProfit.toFixed(2) + ' ' + client.currency + ' · next step ' + step);
-                    if (step > cap) {
+                    if (step >= cap) {
                         addDispatchLog('Stopped · configured martingale loss cap reached');
                         break;
                     }
+                    step += 1;
+                    setMartingaleStep(step);
+                    addDispatchLog('LOSS · ' + tradeProfit.toFixed(2) + ' ' + client.currency + ' · next step ' + step);
                 }
                 if ((takeProfit > 0 && profitTotal >= takeProfit) || (stopLoss > 0 && profitTotal <= -stopLoss)) {
                     addDispatchLog('Stopped · configured TP/SL threshold reached');
@@ -489,7 +485,7 @@ const BulkTrader = observer(() => {
                 <section className='bulk-panel bulk-feed'>
                     <div className='bulk-panel-head'><div><span className='bulk-kicker'>LIVE EXECUTION & TICK FEED</span><h2>ACCOUNT TELEMETRY</h2></div><span className={isConnected ? 'bulk-live-pill' : 'bulk-idle-pill'}><i />{isConnected ? 'SOCKET OPEN' : 'DISCONNECTED'}</span></div>
                     <div className='bulk-account-slot'><span className='bulk-slot-led' /><div><b>DERIV ACCOUNT · SLOT 01</b><small>{activeLoginid || 'Connect using the Log in control above'}</small></div><strong>{isAuthorized ? 'AUTHORIZED' : 'NOT AUTHORIZED'}</strong></div>
-                    <div className='bulk-exec-metrics'><div><small>DISPATCHES</small><b>{dispatchCount}</b></div><div><small>MARTINGALE STEP</small><b>{martingaleStep} / {config.lossCap}</b></div><div><small>WIN / LOSS</small><b>{wins} / {losses}</b></div><div><small>ORDER RTT</small><b>{orderLatency === null ? '—' : orderLatency + ' ms'}</b></div></div>
+                    <div className='bulk-exec-metrics'><div><small>DISPATCHES</small><b>{dispatchCount}</b></div><div><small>MARTINGALE STEP</small><b>{martingaleStep} / {config.lossCap}</b></div><div><small>WIN / LOSS</small><b>{wins} / {losses}</b></div><div><small>NEXT STAKE</small><b>{currentStake.toFixed(2)}</b></div><div><small>ORDER RTT</small><b>{orderLatency === null ? '—' : orderLatency + ' ms'}</b></div></div>
                     <div className='bulk-tick-head'><b>LIVE TICKS · {selectedMarket.symbol}</b><span>{latestTick ? latestTick.quote : 'WAITING FOR TICKS'}</span></div>
                     <div className='bulk-tick-strip'>{tickDigits.length ? tickDigits.map((tick, index) => <span key={tick.epoch + '-' + index} className={tick.digit % 2 === 0 ? 'even' : 'odd'}><b>{tick.digit}</b><small>{new Date(tick.epoch * 1000).toLocaleTimeString([], { hour12: false })}</small></span>) : <p>Live tick stream appears when Deriv is connected.</p>}</div>
                     <div className='bulk-dispatch-log'><div><b>CONTRACT DISPATCH LOG</b><span>{executionStatus}</span></div><div className='bulk-execution-actions'><button type='button' disabled={isExecuting} onClick={() => void startBulkExecution()}>▶ RUN BULK</button><button type='button' disabled={!isExecuting} onClick={stopBulkExecution}>■ STOP</button><b className={netProfit >= 0 ? 'profit-positive' : 'profit-negative'}>NET {netProfit.toFixed(2)} {client?.currency || ''}</b></div><div className='bulk-dispatch-events'>{dispatchLog.length ? dispatchLog.map((entry, index) => <p key={entry + index}>{entry}</p>) : <p>No contracts dispatched in this session.</p>}</div><small>1-tick digit contracts · real orders only after the confirmation prompt · stop waits for any open contract to settle.</small></div>
@@ -505,5 +501,7 @@ const BulkTrader = observer(() => {
         </main>
     );
 };
+
+});
 
 export default BulkTrader;
