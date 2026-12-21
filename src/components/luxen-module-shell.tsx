@@ -341,11 +341,12 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                 </div>
                 {activeModule === 'analysis-tool' ? (
                     <AnalysisTool />
-                ) : activeModule === 'bulk-trader' ? (
-                    <BulkTrader />
-                ) : activeModule !== 'dashboard' && activeModule !== 'bot-builder' ? (
+                ) : activeModule !== 'dashboard' && activeModule !== 'bot-builder' && activeModule !== 'bulk-trader' ? (
                     <ModuleLanding module={activeModule} onOpenBuilder={openBuilder} onLoadFreeBot={loadFreeBot} />
                 ) : null}
+                <div className='luxen-bulk-module-host' hidden={activeModule !== 'bulk-trader'}>
+                    <BulkTrader />
+                </div>
             </div>
             <footer className='luxen-statusbar' aria-label='Workspace status'>
                 <span className='luxen-statusbar-connection'><i /> WORKSPACE</span>
