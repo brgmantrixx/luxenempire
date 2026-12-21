@@ -786,3 +786,97 @@ html.luxen-intro-lock,html.luxen-intro-lock body{overflow:hidden!important}
 .luxen-free-bot-library .luxen-module-heading{margin-bottom:12px!important;}
 @media(max-width:760px){.luxen-module-page{padding:12px 10px 100px!important}.luxen-module-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}.luxen-free-bot-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.luxen-free-bot-card{padding:10px!important}}
 @media(max-width:420px){.luxen-module-cards{grid-template-columns:1fr!important}.luxen-free-bot-grid{grid-template-columns:1fr!important}}
+
+/* Unified 44px LUXEN bar: all editable app chrome lives in the project shell. */
+body:has(.luxen-shell) .app-header { display: none !important; }
+.luxen-shell .luxen-sticky-header { min-height: 0 !important; }
+.luxen-shell .luxen-unified-topbar {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    height: 44px !important;
+    min-height: 44px !important;
+    flex: 0 0 44px !important;
+    padding: 0 10px !important;
+    flex-wrap: nowrap !important;
+    overflow: hidden;
+}
+.luxen-shell .luxen-brand-lockup { flex: 0 0 auto; gap: 7px; min-width: max-content; }
+.luxen-shell .luxen-brand-symbol { width: 25px; height: 25px; flex: 0 0 25px; border-radius: 6px; font-size: 15px; }
+.luxen-shell .luxen-brand-lockup strong { font-size: 11px; letter-spacing: .07em; line-height: 1.1; }
+.luxen-shell .luxen-brand-lockup small { margin-top: 2px; font-size: 6px; letter-spacing: .12em; }
+.luxen-shell .luxen-module-nav {
+    flex: 1 1 auto !important;
+    min-width: 0;
+    min-height: 44px !important;
+    height: 44px !important;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: 0 4px !important;
+    gap: 1px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+.luxen-shell .luxen-module-nav > button {
+    flex: 0 0 auto;
+    min-height: 44px !important;
+    height: 44px;
+    padding: 0 9px !important;
+    gap: 5px;
+    font-size: 12px !important;
+    white-space: nowrap;
+}
+.luxen-shell .luxen-nav-icon { font-size: 12px; }
+.luxen-shell .luxen-header-actions { flex: 0 0 auto; gap: 5px; }
+.luxen-shell .luxen-auth-button {
+    min-height: 26px;
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 5px;
+    font-size: 9px;
+    letter-spacing: .02em;
+}
+.luxen-shell .luxen-auth-button--login,
+.luxen-shell .luxen-auth-button--signup {
+    color: #fff !important;
+    background: #d92b35 !important;
+    border: 1px solid #e54b53 !important;
+}
+.luxen-shell .luxen-workspace-content { padding-top: 0 !important; }
+.luxen-shell .luxen-analysis { margin-top: 0 !important; padding-top: 0 !important; min-height: 0 !important; }
+.luxen-shell .lat-intelligence { margin-top: 0 !important; }
+.luxen-shell .lat-intel-controls select,
+.luxen-shell .lat-intel-controls select:focus {
+    background: #fff !important;
+    color: #111 !important;
+    color-scheme: light;
+}
+.luxen-shell .lat-intel-controls select option {
+    background: #fff !important;
+    color: #111 !important;
+}
+@media (max-width: 900px) {
+    .luxen-shell .luxen-module-nav { justify-content: flex-start; }
+    .luxen-shell .luxen-module-nav > button { padding-inline: 7px !important; }
+}
+@media (max-width: 600px) {
+    .luxen-shell .luxen-unified-topbar { gap: 6px; padding-inline: 6px !important; }
+    .luxen-shell .luxen-brand-lockup small { display: none; }
+    .luxen-shell .luxen-brand-lockup strong { font-size: 9px; letter-spacing: .02em; }
+    .luxen-shell .luxen-brand-symbol { width: 22px; height: 22px; flex-basis: 22px; font-size: 13px; }
+    .luxen-shell .luxen-module-nav > button { font-size: 10px !important; padding-inline: 7px !important; }
+    .luxen-shell .luxen-nav-icon { display: none; }
+    .luxen-shell .luxen-auth-button { padding-inline: 6px; font-size: 8px; }
+}
+
+/* Correct the grid's former 100px minimum header row, which left a blank band below the 44px bar. */
+.luxen-shell {
+    grid-template-rows: 44px minmax(0, 1fr) 28px !important;
+}
+
+/* Keep both auth actions visible at the narrowest breakpoints too. */
+.luxen-shell .luxen-auth-button--signup { display: inline-flex !important; }

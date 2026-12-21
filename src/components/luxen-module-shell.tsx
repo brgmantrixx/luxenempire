@@ -306,20 +306,12 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
     return (
         <div className='luxen-shell' data-active-module={activeModule} data-panel-open={run_panel.is_drawer_open ? 'true' : 'false'}>
             <div className='luxen-sticky-header'>
-            <header className='luxen-brandbar'>
+            <header className='luxen-brandbar luxen-unified-topbar'>
                 <div className='luxen-brand-lockup'>
                     <span className='luxen-brand-symbol'>L</span>
                     <div><strong><span>LUXEN PRO</span> <em>EMPIRE</em></strong><small>SMARTER TRADING WORKSPACE</small></div>
                 </div>
-                <div className='luxen-brand-meta'><span className='luxen-live-dot' /> DERIV PLATFORM <b>●</b> RESPONSIVE WORKSPACE</div>
-                <div className='luxen-header-actions'>
-                    <button className='luxen-auth-button luxen-auth-button--login' type='button' onClick={handleLogin}>Login Now <span aria-hidden='true'>↗</span></button>
-                    <a className='luxen-auth-button luxen-auth-button--signup' href={process.env.NEXT_PUBLIC_DERIV_REFERRAL_LINK || 'https://deriv.com/'} target='_blank' rel='noreferrer'>Sign Up</a>
-                    
-                </div>
-            </header>
-            <div className='luxen-market-ticker' aria-label='Market feed status'><span>MARKET WATCH</span><b>VOLATILITY 100 <i>● SYNTHETIC</i></b><b>VOLATILITY 75 <i>● SYNTHETIC</i></b><b>JUMP INDICES <i>● SYNTHETIC</i></b><b className='ticker-muted'>SYNTHETIC MARKETS</b></div>
-            <nav className='luxen-module-nav' aria-label='LUXEN PRO EMPIRE modules'>
+                <nav className='luxen-module-nav' aria-label='LUXEN PRO EMPIRE modules'>
                 {MODULES.map(item => (
                     <button
                         aria-current={activeModule === item.id ? 'page' : undefined}
@@ -333,7 +325,12 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                         <span>{item.label}</span>
                     </button>
                 ))}
-            </nav>
+                </nav>
+                <div className='luxen-header-actions'>
+                    <button className='luxen-auth-button luxen-auth-button--login' type='button' onClick={handleLogin}>Log in</button>
+                    <a className='luxen-auth-button luxen-auth-button--signup' href={process.env.NEXT_PUBLIC_DERIV_REFERRAL_LINK || 'https://deriv.com/'} target='_blank' rel='noreferrer'>Sign up</a>
+                </div>
+            </header>
             </div>
             <div className='luxen-workspace-content'>
                 <LuxenIntroLoader />

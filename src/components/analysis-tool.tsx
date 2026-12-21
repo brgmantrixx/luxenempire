@@ -76,6 +76,12 @@ const toTicks = (history: any, pipSize = 2): Tick[] => {
     })).filter((tick: Tick) => Number.isFinite(tick.quote) && Number.isFinite(tick.epoch)).slice(-1000);
 };
 
+const apiErrorMessage = (reason: any, fallback: string) => {
+    if (reason instanceof Error && reason.message) return reason.message;
+    const message = reason?.error?.message ?? reason?.message ?? reason?.error ?? reason;
+    return typeof message === 'string' && message.trim() ? message : fallback;
+};
+
 const clock = (epoch: number) => new Date(epoch * 1000).toLocaleTimeString([], { hour12: false });
 
 const getStats = (ticks: Tick[]) => {
@@ -120,6 +126,7 @@ const AnalysisTool = () => {
     const [status, setStatus] = useState('WAITING FOR DERIV CONNECTION');
     const [error, setError] = useState('');
     const [isPaused, setIsPaused] = useState(false);
+    const [feedRestartCount, setFeedRestartCount] = useState(0);
     const [availableSymbols, setAvailableSymbols] = useState<string[]>([]);
     const [scanResults, setScanResults] = useState<ScanResult[]>([]);
     const [scanStatus, setScanStatus] = useState<'IDLE' | 'SCANNING' | 'COMPLETE' | 'ERROR'>('IDLE');
@@ -138,7 +145,7 @@ const AnalysisTool = () => {
 
     useEffect(() => {
         const api = api_base.api;
-        if (connectionStatus !== CONNECTION_STATUS.OPENED || !api || api.connection.readyState !== 1) {
+        if (connectionStatus !== CONNECTION_STATUS.OPENED || !api) {
             setStatus('WAITING FOR DERIV CONNECTION');
             setAvailableSymbols([]);
             return;
@@ -150,7 +157,7 @@ const AnalysisTool = () => {
             const symbols = (response?.active_symbols || []).map((item: any) => String(item.symbol));
             setAvailableSymbols(symbols);
         }).catch((reason: any) => {
-            if (mounted) setError(reason instanceof Error ? reason.message : 'Unable to read Deriv active markets');
+            if (mounted) setError(apiErrorMessage(reason, 'Unable to read Deriv active markets'));
         });
         return () => { mounted = false; };
     }, [connectionStatus]);
@@ -188,12 +195,14 @@ const AnalysisTool = () => {
             const historyTicks = toTicks(response?.history, Number(response?.pip_size ?? 2));
             setTicks(historyTicks);
             subscriptionId = response?.subscription?.id;
-            if (!subscriptionId) throw new Error('Deriv did not return a live tick subscription ID');
+            // The shared message listener already consumes tick events by symbol.
+            // Some Deriv API response wrappers omit subscription metadata; don't
+            // incorrectly mark the feed failed when history and tick stream opened.
             setStatus('CONNECTED');
         }).catch((reason: any) => {
             if (mounted) {
                 setStatus('FEED ERROR');
-                setError(reason instanceof Error ? reason.message : 'Unable to connect to live Deriv ticks');
+                setError(apiErrorMessage(reason, 'Unable to connect to live Deriv ticks'));
             }
         });
         return () => {
@@ -201,7 +210,7 @@ const AnalysisTool = () => {
             messageSubscription?.unsubscribe?.();
             if (subscriptionId) api.send({ forget: subscriptionId }).catch(() => undefined);
         };
-    }, [symbol, connectionStatus]);
+    }, [symbol, connectionStatus, feedRestartCount]);
 
     const visibleTicks = useMemo(() => ticks.slice(-windowSize), [ticks, windowSize]);
     const stats = useMemo(() => getStats(visibleTicks), [visibleTicks]);
@@ -295,7 +304,7 @@ const AnalysisTool = () => {
                     <label>NO. OF TICKS<select value={windowSize} onChange={event => updateConfig({ windowSize: Number(event.target.value) })}>{[100, 250, 500, 1000].map(size => <option key={size} value={size}>{size.toLocaleString()} TICKS</option>)}</select></label>
                     <div className='lat-contract-toggle'><span>MARKET TYPE</span><div><button className={mode === 'OVER' ? 'active' : ''} onClick={() => updateConfig({ mode: 'OVER' })} type='button'>OVER</button><button className={mode === 'UNDER' ? 'active' : ''} onClick={() => updateConfig({ mode: 'UNDER' })} type='button'>UNDER</button></div></div>
                     <label>BARRIER<select value={barrier} onChange={event => updateConfig({ barrier: Number(event.target.value) })}><option value={2}>OVER / UNDER 2</option><option value={7}>OVER / UNDER 7</option></select></label>
-                    <div className='lat-feed-actions'>{isPaused ? <button onClick={startFeed} type='button'>▶ RESUME</button> : <button onClick={stopFeed} type='button'>Ⅱ PAUSE</button>}<button className='lat-icon-button' title='Reconnect live feed' onClick={() => { setTicks([]); setStatus('CONNECTING'); updateConfig({ symbol }); }} type='button'>↻ RECONNECT</button></div>
+                    <div className='lat-feed-actions'>{isPaused ? <button onClick={startFeed} type='button'>▶ RESUME</button> : <button onClick={stopFeed} type='button'>Ⅱ PAUSE</button>}<button className='lat-icon-button' title='Reconnect live feed' onClick={() => { setTicks([]); setError(''); setStatus('CONNECTING'); setFeedRestartCount(count => count + 1); }} type='button'>↻ RECONNECT</button></div>
                 </div>
                 {error && <p className='lat-error'>{error}</p>}
                 <div className='lat-intel-metrics'>
