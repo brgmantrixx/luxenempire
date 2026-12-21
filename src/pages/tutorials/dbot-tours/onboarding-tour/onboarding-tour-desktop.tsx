@@ -2,8 +2,6 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
 import { useStore } from '@/hooks/useStore';
-import { isPreviewMode } from '@/utils/is-preview-mode';
-import { getSetting } from '@/utils/settings';
 import ReactJoyrideWrapper from '../common/react-joyride-wrapper';
 import TourStartDialog from '../common/tour-start-dialog';
 import { DBOT_ONBOARDING } from '../tour-content';
@@ -20,21 +18,8 @@ const OnboardingTourDesktop = observer(() => {
         }
     }, [is_close_tour, is_finished, setActiveTour, setIsCloseTour]);
 
-    // Check if tour should be shown with setTimeout to prevent showing on every reload
-    React.useEffect(() => {
-        // Onboarding tours are noise inside the App Builder preview — skip them.
-        if (isPreviewMode()) return;
-        if (active_tab === 0) {
-            const timeoutId = setTimeout(() => {
-                const token = getSetting('onboard_tour_token');
-                if (!token && !is_tour_dialog_visible) {
-                    setTourDialogVisibility(true);
-                }
-            }, 100);
-
-            return () => clearTimeout(timeoutId);
-        }
-    }, [active_tab, is_tour_dialog_visible, setTourDialogVisibility]);
+    // Do not automatically display the Deriv Bot welcome/onboarding dialog.
+    // The guided tour remains available from the Tutorials area.
 
     return (
         <>
