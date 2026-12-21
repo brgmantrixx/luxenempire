@@ -85,13 +85,35 @@ const ModuleLanding = ({ module, onOpenBuilder, onLoadFreeBot }: { module: Modul
             <div className='luxen-module-heading'><div><span className='luxen-eyebrow'>PUBLIC STRATEGY VAULT · OPEN ACCESS</span><h1 id='luxen-module-title'>Free Bot Library</h1><p>Choose a strategy card to load its Blockly configuration into Bot Builder. Visitors can preview and customise the XML; trading requires their own Deriv connection.</p></div><span className='luxen-module-status'><i /> VISITOR ACCESS</span></div>
             <div className='luxen-free-bot-grid'>
                 {[
-                    { id: 'cmv-pro-v2', title: 'CMV PRO V2', category: 'DIGITS · EVEN/ODD · SYNTHETIC', file: '/free-bots/cmv-pro-v2.xml', chips: ['VOLATILITY 100', 'DIGIT EVEN', '1 TICK'] },
-                    { id: 'luxen-pro-nexus-u8', title: 'LUXEN PRO NEXUS U8', category: 'LUXEN SERIES · DERIV BOT', file: '/free-bots/luxen-pro-nexus-u8.xml', chips: ['NEXUS U8', 'XML STRATEGY', 'BLOCKLY'] },
+                    {
+                        id: 'cmv-pro-v2',
+                        title: 'CMV PRO V2',
+                        category: 'DIGIT CONTRACT STRATEGY',
+                        description: 'A ready-to-load Deriv Blockly configuration for Digit Even contracts on Volatility 100. Inspect its blocks and adjust the settings before running.',
+                        file: '/free-bots/cmv-pro-v2.xml',
+                        chips: ['VOLATILITY 100', 'DIGIT EVEN', '1 TICK'],
+                        iconTone: 'violet',
+                        icon: <svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 17.5 8.2 12l3.4 2.8L19.5 6.5' /><path d='M14.5 6.5h5v5' /><path d='M4 21h16' /></svg>,
+                    },
+                    {
+                        id: 'luxen-pro-nexus-u8',
+                        title: 'LUXEN PRO NEXUS U8',
+                        category: 'LUXEN SERIES · DERIV BOT',
+                        description: 'A pre-built LUXEN strategy configuration for the original Deriv Blockly workspace. Load its XML to inspect the blocks and customise the strategy before running.',
+                        file: '/free-bots/luxen-pro-nexus-u8.xml',
+                        chips: ['NEXUS U8', 'XML STRATEGY', 'BLOCKLY'],
+                        iconTone: 'cyan',
+                        icon: <svg viewBox='0 0 24 24' aria-hidden='true'><rect x='5' y='5' width='14' height='14' rx='3' /><path d='M9 9h6v6H9zM12 2v3M12 19v3M2 12h3M19 12h3M5 5 3.5 3.5M19 5l1.5-1.5M5 19l-1.5 1.5M19 19l1.5 1.5' /></svg>,
+                    },
                 ].map(bot => (
-                    <article className='luxen-free-bot-card' key={bot.id}>
-                        <div className='luxen-free-bot-card-top'><span className='luxen-free-bot-icon'>◈</span><span className='luxen-free-bot-tag'>FREE · XML</span></div>
+                    <article className={'luxen-free-bot-card luxen-free-bot-card--' + bot.iconTone} key={bot.id}>
+                        <div className='luxen-free-bot-card-top'>
+                            <span className='luxen-free-bot-tag'><i /> FREE</span>
+                            <span className='luxen-free-bot-icon'>{bot.icon}</span>
+                        </div>
                         <div className='luxen-free-bot-kicker'>{bot.category}</div>
                         <h2>{bot.title}</h2>
+                        <p className='luxen-free-bot-desc'>{bot.description}</p>
                         <div className='luxen-free-bot-chips'>{bot.chips.map(chip => <span key={chip}>{chip}</span>)}</div>
                         <button className='luxen-free-bot-load' type='button' onClick={() => onLoadFreeBot(bot.file, bot.title)}>Load into Bot Builder <span>↗</span></button>
                     </article>
