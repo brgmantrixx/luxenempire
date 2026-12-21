@@ -5,8 +5,6 @@ import { observer } from 'mobx-react-lite';
 import ProgressBarTracker from '@/components/shared_ui/progress-bar-tracker';
 import Text from '@/components/shared_ui/text';
 import { useStore } from '@/hooks/useStore';
-import { isPreviewMode } from '@/utils/is-preview-mode';
-import { getSetting } from '@/utils/settings';
 import { LegacyClose1pxIcon } from '@deriv/quill-icons/Legacy';
 import { localize } from '@deriv-com/translations';
 import TourButton from '../common/tour-button';
@@ -46,17 +44,8 @@ const OnboardingTourMobile = observer(() => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [tour_step]);
 
-    React.useEffect(() => {
-        const checkTokenForTour = () => {
-            // Onboarding tours are noise inside the App Builder preview — skip them.
-            if (isPreviewMode()) return;
-            const token = getSetting('onboard_tour_token');
-            if (!token && active_tab === 0) {
-                setActiveTour('onboarding');
-            }
-        };
-        checkTokenForTour();
-    }, [active_tab, active_tour]);
+    // Do not automatically launch the onboarding tour on mobile.
+    // Users can still access guided learning from Tutorials.
 
     if (!active_tour) {
         return null;
