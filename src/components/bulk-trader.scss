@@ -226,3 +226,29 @@
     .luxen-bulk .bulk-log-list { grid-template-columns: 1fr; }
     .luxen-bulk .bulk-scanner-foot label { margin-left: 0; }
 }
+
+.luxen-bulk .bulk-exec-metrics { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.luxen-bulk .bulk-execution-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+.luxen-bulk .bulk-execution-actions button {
+    min-height: 30px;
+    border: 1px solid var(--bulk-green);
+    border-radius: 4px;
+    padding: 0 11px;
+    color: #00170d;
+    background: var(--bulk-green);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .08em;
+    cursor: pointer;
+}
+.luxen-bulk .bulk-execution-actions button:last-of-type { color: #ff8791; border-color: rgba(255,92,110,.5); background: rgba(255,50,75,.08); }
+.luxen-bulk .bulk-execution-actions button:disabled { opacity: .38; cursor: not-allowed; }
+.luxen-bulk .bulk-execution-actions b { margin-left: auto; font: 800 11px ui-monospace, monospace; }
+.luxen-bulk .bulk-execution-actions .profit-positive { color: var(--bulk-green); }
+.luxen-bulk .bulk-execution-actions .profit-negative { color: #ff7582; }
+.luxen-bulk .bulk-dispatch-events { display: grid; gap: 4px; max-height: 124px; margin-top: 8px; overflow-y: auto; }
+.luxen-bulk .bulk-dispatch-events p { margin: 0; color: #91a7b8; font: 8px ui-monospace, monospace; line-height: 1.45; overflow-wrap: anywhere; }
+.luxen-bulk .bulk-dispatch-log > small { display: block; margin-top: 8px; color: #7890a3; font-size: 8px; line-height: 1.45; }
+@media (max-width: 650px) {
+    .luxen-bulk .bulk-exec-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
