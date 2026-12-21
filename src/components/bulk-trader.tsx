@@ -1,7 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { observer } from 'mobx-react-lite';
 import { api_base } from '@/external/bot-skeleton';
 import { CONNECTION_STATUS } from '@/external/bot-skeleton/services/api/observables/connection-status-stream';
 import { useApiBase } from '@/hooks/useApiBase';
+import { useStore } from '@/hooks/useStore';
 import './bulk-trader.scss';
 
 type ContractMode = 'OVER' | 'UNDER' | 'MATCH' | 'DIFFERS' | 'EVEN' | 'ODD';
@@ -79,7 +81,8 @@ const getBestPick = (market: Market, ticks: Tick[], mode: ContractMode): ScanPic
 const errorText = (error: any, fallback: string) =>
     typeof error?.message === 'string' ? error.message : typeof error?.error?.message === 'string' ? error.error.message : fallback;
 
-const BulkTrader = () => {
+const BulkTrader = observer(() => {
+    const { client } = useStore();
     const { connectionStatus, isAuthorized, activeLoginid } = useApiBase();
     const [config, setConfig] = useState(safeConfig);
     const [availableMarkets, setAvailableMarkets] = useState<Market[]>([]);
@@ -92,6 +95,17 @@ const BulkTrader = () => {
     const [lastScanAt, setLastScanAt] = useState<number | null>(null);
     const [lastTickAt, setLastTickAt] = useState<number | null>(null);
     const [scanCycle, setScanCycle] = useState(0);
+    const [isExecuting, setIsExecuting] = useState(false);
+    const [executionStatus, setExecutionStatus] = useState('ORDER ENGINE STANDBY');
+    const [dispatchCount, setDispatchCount] = useState(0);
+    const [wins, setWins] = useState(0);
+    const [losses, setLosses] = useState(0);
+    const [martingaleStep, setMartingaleStep] = useState(0);
+    const [currentStake, setCurrentStake] = useState(0);
+    const [netProfit, setNetProfit] = useState(0);
+    const [orderLatency, setOrderLatency] = useState<number | null>(null);
+    const [dispatchLog, setDispatchLog] = useState<string[]>([]);
+    const stopRequested = useRef(false);
 
     const updateConfig = (patch: Partial<typeof DEFAULT_CONFIG>) => setConfig(current => ({ ...current, ...patch }));
     const isConnected = connectionStatus === CONNECTION_STATUS.OPENED && Boolean(api_base.api);
@@ -102,6 +116,10 @@ const BulkTrader = () => {
     useEffect(() => {
         try { window.localStorage.setItem(CONFIG_KEY, JSON.stringify(config)); } catch { /* storage may be disabled */ }
     }, [config]);
+
+    const addDispatchLog = useCallback((message: string) => {
+        setDispatchLog(previous => [new Date().toLocaleTimeString([], { hour12: false }) + '  ' + message, ...previous].slice(0, 10));
+    }, []);
 
     const addLog = useCallback((message: string) => {
         setScanLog(previous => [new Date().toLocaleTimeString([], { hour12: false }) + '  ' + message, ...previous].slice(0, 8));
@@ -247,6 +265,188 @@ const BulkTrader = () => {
 
     const tickDigits = useMemo(() => selectedTicks.slice(-12).reverse(), [selectedTicks]);
 
+    const waitForSettlement = (api: any, contractId: string | number) => new Promise<any>((resolve, reject) => {
+        let subscriptionId: string | undefined;
+        let settled = false;
+        let timer: number;
+        const messageSubscription = api.onMessage().subscribe(({ data }: any) => {
+            const contract = data?.proposal_open_contract;
+            if (data?.msg_type === 'proposal_open_contract' &&
+                String(contract?.contract_id) === String(contractId) && contract?.is_sold) finish(contract);
+        });
+        const cleanup = () => {
+            window.clearTimeout(timer);
+            messageSubscription?.unsubscribe?.();
+            if (subscriptionId) api.send({ forget: subscriptionId }).catch(() => undefined);
+        };
+        const finish = (contract: any) => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            resolve(contract);
+        };
+        timer = window.setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(new Error('Settlement update timed out. Trading has been halted to avoid duplicate orders.'));
+        }, 45000);
+        api.send({ proposal_open_contract: 1, contract_id: contractId, subscribe: 1 }).then((response: any) => {
+            if (response?.error) throw new Error(response.error.message || 'Unable to monitor contract settlement');
+            subscriptionId = response?.subscription?.id;
+            const contract = response?.proposal_open_contract;
+            if (contract?.is_sold) finish(contract);
+        }).catch((error: any) => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(error);
+        });
+    });
+
+    const startBulkExecution = async () => {
+        const api = api_base.api;
+        if (isExecuting) return;
+        if (!isConnected || !isAuthorized || !api || !client?.currency || !activeLoginid) {
+            setExecutionStatus('DERIV LOGIN REQUIRED');
+            addDispatchLog('Blocked · authorize a Deriv account before trading');
+            return;
+        }
+        const base = Number(config.baseStake);
+        const multiplier = Number(config.multiplier);
+        const cap = Number(config.lossCap);
+        const totalTrades = Number(config.tradeCount);
+        const takeProfit = Number(config.takeProfit);
+        const stopLoss = Number(config.stopLoss);
+        if (!Number.isFinite(base) || base <= 0 || !Number.isFinite(multiplier) || multiplier < 1 ||
+            !Number.isInteger(cap) || cap < 0 || cap > 5 || !Number.isInteger(totalTrades) ||
+            totalTrades < 1 || totalTrades > 100 || !Number.isFinite(takeProfit) || takeProfit < 0 ||
+            !Number.isFinite(stopLoss) || stopLoss < 0 || (!takeProfit && !stopLoss)) {
+            setExecutionStatus('INVALID RISK CONFIGURATION');
+            addDispatchLog('Blocked · check stake, multiplier, 0–5 loss cap, 1–100 trade count and at least one TP/SL limit');
+            return;
+        }
+        const market = config.autoLock && bestPick ? bestPick.market : selectedMarket;
+        const prediction = config.autoLock && bestPick?.market.symbol === market.symbol ? bestPick.prediction : config.prediction;
+        const contractType = ({ OVER: 'DIGITOVER', UNDER: 'DIGITUNDER', MATCH: 'DIGITMATCH', DIFFERS: 'DIGITDIFF', EVEN: 'DIGITEVEN', ODD: 'DIGITODD' } as Record<ContractMode, string>)[config.contractType];
+        if (!market?.symbol || (config.autoLock && !bestPick)) {
+            setExecutionStatus('WAITING FOR SCANNER CANDIDATE');
+            addDispatchLog('Blocked · wait for a valid auto-lock scan candidate');
+            return;
+        }
+        const barrierRequired = ['OVER', 'UNDER', 'MATCH', 'DIFFERS'].includes(config.contractType);
+        if (barrierRequired && (typeof prediction !== 'number' || prediction < 0 || prediction > 9)) {
+            setExecutionStatus('INVALID PREDICTION');
+            addDispatchLog('Blocked · selected contract requires a digit barrier from 0 to 9');
+            return;
+        }
+        const maximumStake = base * Math.pow(multiplier, cap);
+        const accepted = window.confirm(
+            'START BULK EXECUTION?\n\nAccount: ' + activeLoginid +
+            '\nMarket: ' + market.name +
+            '\nContract: ' + contractType + (barrierRequired ? ' · Barrier ' + prediction : '') +
+            '\nTrades: ' + totalTrades + ' maximum · 1 tick each' +
+            '\nBase stake: ' + base + ' ' + client.currency +
+            '\nMaximum stake after loss steps: ' + maximumStake.toFixed(2) + ' ' + client.currency +
+            '\nTP: ' + takeProfit + ' · SL: ' + stopLoss + ' ' + client.currency +
+            '\n\nThis will place real Deriv orders on the selected account. Continue?'
+        );
+        if (!accepted) return;
+
+        stopRequested.current = false;
+        setIsExecuting(true);
+        setExecutionStatus('BULK EXECUTION RUNNING');
+        setDispatchCount(0);
+        setWins(0);
+        setLosses(0);
+        setMartingaleStep(0);
+        setCurrentStake(base);
+        setNetProfit(0);
+        setDispatchLog([]);
+        addDispatchLog('Execution started · ' + activeLoginid + ' · ' + market.symbol);
+        let step = 0;
+        let profitTotal = 0;
+        let winTotal = 0;
+        let lossTotal = 0;
+        let completed = 0;
+        try {
+            for (let index = 0; index < totalTrades; index++) {
+                if (stopRequested.current) break;
+                if ((takeProfit > 0 && profitTotal >= takeProfit) || (stopLoss > 0 && profitTotal <= -stopLoss)) {
+                    addDispatchLog('Risk target reached · net ' + profitTotal.toFixed(2) + ' ' + client.currency);
+                    break;
+                }
+                const stake = base * Math.pow(multiplier, step);
+                setCurrentStake(stake);
+                setMartingaleStep(step);
+                const startedAt = Date.now();
+                const proposalResponse: any = await api.send({
+                    proposal: 1,
+                    amount: stake,
+                    basis: 'stake',
+                    contract_type: contractType,
+                    currency: client.currency,
+                    duration: 1,
+                    duration_unit: 't',
+                    underlying_symbol: market.symbol,
+                    ...(barrierRequired ? { barrier: String(prediction) } : {}),
+                });
+                if (proposalResponse?.error) throw new Error(proposalResponse.error.message || 'Deriv proposal request failed');
+                const proposal = proposalResponse?.proposal;
+                if (!proposal?.id || !Number.isFinite(Number(proposal.ask_price))) throw new Error('Deriv returned an invalid proposal');
+                const buyResponse: any = await api.send({ buy: proposal.id, price: Number(proposal.ask_price) });
+                if (buyResponse?.error) throw new Error(buyResponse.error.message || 'Deriv rejected the contract purchase');
+                const contractId = buyResponse?.buy?.contract_id;
+                if (typeof contractId !== 'string' && typeof contractId !== 'number') throw new Error('Deriv did not confirm a contract ID');
+                const rtt = Date.now() - startedAt;
+                setOrderLatency(rtt);
+                completed += 1;
+                setDispatchCount(completed);
+                addDispatchLog('Dispatched #' + completed + ' · ' + market.symbol + ' · contract ' + contractId + ' · ' + rtt + 'ms');
+                const settlement = await waitForSettlement(api, contractId);
+                const tradeProfit = Number(settlement?.profit);
+                if (!Number.isFinite(tradeProfit)) throw new Error('Deriv settlement did not include a valid profit value');
+                profitTotal += tradeProfit;
+                setNetProfit(profitTotal);
+                if (tradeProfit >= 0) {
+                    winTotal += 1;
+                    setWins(winTotal);
+                    step = 0;
+                    setMartingaleStep(0);
+                    addDispatchLog('WIN · +' + tradeProfit.toFixed(2) + ' ' + client.currency + ' · step reset');
+                } else {
+                    lossTotal += 1;
+                    setLosses(lossTotal);
+                    step += 1;
+                    setMartingaleStep(step);
+                    addDispatchLog('LOSS · ' + tradeProfit.toFixed(2) + ' ' + client.currency + ' · next step ' + step);
+                    if (step > cap) {
+                        addDispatchLog('Stopped · configured martingale loss cap reached');
+                        break;
+                    }
+                }
+                if ((takeProfit > 0 && profitTotal >= takeProfit) || (stopLoss > 0 && profitTotal <= -stopLoss)) {
+                    addDispatchLog('Stopped · configured TP/SL threshold reached');
+                    break;
+                }
+            }
+            setExecutionStatus(stopRequested.current ? 'STOPPED BY USER' : 'EXECUTION CYCLE COMPLETE');
+        } catch (error) {
+            setExecutionStatus('EXECUTION HALTED · CHECK LOG');
+            addDispatchLog('HALTED · ' + errorText(error, 'unexpected order error'));
+        } finally {
+            setIsExecuting(false);
+            setCurrentStake(base * Math.pow(multiplier, Math.min(step, cap)));
+            addDispatchLog('Cycle ended · ' + completed + ' dispatches · net ' + profitTotal.toFixed(2) + ' ' + client.currency);
+        }
+    };
+
+    const stopBulkExecution = () => {
+        stopRequested.current = true;
+        setExecutionStatus('STOP REQUESTED · WAITING FOR OPEN CONTRACT');
+        addDispatchLog('Stop requested · no additional contracts will be dispatched after current settlement');
+    };
+
     return (
         <main className='luxen-bulk'>
             <div className='bulk-titlebar'>
@@ -289,10 +489,10 @@ const BulkTrader = () => {
                 <section className='bulk-panel bulk-feed'>
                     <div className='bulk-panel-head'><div><span className='bulk-kicker'>LIVE EXECUTION & TICK FEED</span><h2>ACCOUNT TELEMETRY</h2></div><span className={isConnected ? 'bulk-live-pill' : 'bulk-idle-pill'}><i />{isConnected ? 'SOCKET OPEN' : 'DISCONNECTED'}</span></div>
                     <div className='bulk-account-slot'><span className='bulk-slot-led' /><div><b>DERIV ACCOUNT · SLOT 01</b><small>{activeLoginid || 'Connect using the Log in control above'}</small></div><strong>{isAuthorized ? 'AUTHORIZED' : 'NOT AUTHORIZED'}</strong></div>
-                    <div className='bulk-exec-metrics'><div><small>DISPATCHES</small><b>0</b></div><div><small>MARTINGALE STEP</small><b>0 / {config.lossCap}</b></div><div><small>WIN / LOSS STREAK</small><b>0 / 0</b></div><div><small>FEED LATENCY</small><b>{latency === null ? '—' : latency + ' ms'}</b></div></div>
+                    <div className='bulk-exec-metrics'><div><small>DISPATCHES</small><b>{dispatchCount}</b></div><div><small>MARTINGALE STEP</small><b>{martingaleStep} / {config.lossCap}</b></div><div><small>WIN / LOSS</small><b>{wins} / {losses}</b></div><div><small>ORDER RTT</small><b>{orderLatency === null ? '—' : orderLatency + ' ms'}</b></div></div>
                     <div className='bulk-tick-head'><b>LIVE TICKS · {selectedMarket.symbol}</b><span>{latestTick ? latestTick.quote : 'WAITING FOR TICKS'}</span></div>
                     <div className='bulk-tick-strip'>{tickDigits.length ? tickDigits.map((tick, index) => <span key={tick.epoch + '-' + index} className={tick.digit % 2 === 0 ? 'even' : 'odd'}><b>{tick.digit}</b><small>{new Date(tick.epoch * 1000).toLocaleTimeString([], { hour12: false })}</small></span>) : <p>Live tick stream appears when Deriv is connected.</p>}</div>
-                    <div className='bulk-dispatch-log'><div><b>CONTRACT DISPATCH LOG</b><span>LIVE · DERIV</span></div><p>No contracts dispatched. Execution is intentionally locked until a separately reviewed order/settlement engine is connected.</p></div>
+                    <div className='bulk-dispatch-log'><div><b>CONTRACT DISPATCH LOG</b><span>{executionStatus}</span></div><div className='bulk-execution-actions'><button type='button' disabled={isExecuting} onClick={() => void startBulkExecution()}>▶ RUN BULK</button><button type='button' disabled={!isExecuting} onClick={stopBulkExecution}>■ STOP</button><b className={netProfit >= 0 ? 'profit-positive' : 'profit-negative'}>NET {netProfit.toFixed(2)} {client?.currency || ''}</b></div><div className='bulk-dispatch-events'>{dispatchLog.length ? dispatchLog.map((entry, index) => <p key={entry + index}>{entry}</p>) : <p>No contracts dispatched in this session.</p>}</div><small>1-tick digit contracts · real orders only after the confirmation prompt · stop waits for any open contract to settle.</small></div>
                 </section>
             </div>
 
