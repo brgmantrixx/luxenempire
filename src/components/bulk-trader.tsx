@@ -99,6 +99,7 @@ const BulkTrader = observer(() => {
     const [dispatchCount, setDispatchCount] = useState(0);
     const [wins, setWins] = useState(0);
     const [losses, setLosses] = useState(0);
+    const [winLossStreak, setWinLossStreak] = useState('—');
     const [martingaleStep, setMartingaleStep] = useState(0);
     const [currentStake, setCurrentStake] = useState(0);
     const [netProfit, setNetProfit] = useState(0);
@@ -355,6 +356,7 @@ const BulkTrader = observer(() => {
         setDispatchCount(0);
         setWins(0);
         setLosses(0);
+        setWinLossStreak('—');
         setMartingaleStep(0);
         setCurrentStake(base);
         setNetProfit(0);
@@ -364,6 +366,8 @@ const BulkTrader = observer(() => {
         let profitTotal = 0;
         let winTotal = 0;
         let lossTotal = 0;
+        let streakType = '';
+        let streakCount = 0;
         let completed = 0;
         try {
             for (let index = 0; index < totalTrades; index++) {
@@ -408,12 +412,18 @@ const BulkTrader = observer(() => {
                 if (tradeProfit >= 0) {
                     winTotal += 1;
                     setWins(winTotal);
+                    streakCount = streakType === 'W' ? streakCount + 1 : 1;
+                    streakType = 'W';
+                    setWinLossStreak('W' + streakCount);
                     step = 0;
                     setMartingaleStep(0);
                     addDispatchLog('WIN · +' + tradeProfit.toFixed(2) + ' ' + client.currency + ' · step reset');
                 } else {
                     lossTotal += 1;
                     setLosses(lossTotal);
+                    streakCount = streakType === 'L' ? streakCount + 1 : 1;
+                    streakType = 'L';
+                    setWinLossStreak('L' + streakCount);
                     if (step >= cap) {
                         addDispatchLog('Stopped · configured martingale loss cap reached');
                         break;
@@ -486,7 +496,7 @@ const BulkTrader = observer(() => {
                 <section className='bulk-panel bulk-feed'>
                     <div className='bulk-panel-head'><div><span className='bulk-kicker'>LIVE EXECUTION & TICK FEED</span><h2>ACCOUNT TELEMETRY</h2></div><span className={isConnected ? 'bulk-live-pill' : 'bulk-idle-pill'}><i />{isConnected ? 'SOCKET OPEN' : 'DISCONNECTED'}</span></div>
                     <div className='bulk-account-slot'><span className='bulk-slot-led' /><div><b>DERIV ACCOUNT · SLOT 01</b><small>{activeLoginid || 'Connect using the Log in control above'}</small></div><strong>{isAuthorized ? 'AUTHORIZED' : 'NOT AUTHORIZED'}</strong></div>
-                    <div className='bulk-exec-metrics'><div><small>DISPATCHES</small><b>{dispatchCount}</b></div><div><small>MARTINGALE STEP</small><b>{martingaleStep} / {config.lossCap}</b></div><div><small>WIN / LOSS</small><b>{wins} / {losses}</b></div><div><small>NEXT STAKE</small><b>{currentStake.toFixed(2)}</b></div><div><small>ORDER RTT</small><b>{orderLatency === null ? '—' : orderLatency + ' ms'}</b></div></div>
+                    <div className='bulk-exec-metrics'><div><small>DISPATCHES</small><b>{dispatchCount}</b></div><div><small>MARTINGALE STEP</small><b>{martingaleStep} / {config.lossCap}</b></div><div><small>WIN / LOSS STREAK</small><b>{winLossStreak}</b></div><div><small>NEXT STAKE</small><b>{currentStake.toFixed(2)}</b></div><div><small>ORDER RTT</small><b>{orderLatency === null ? '—' : orderLatency + ' ms'}</b></div></div>
                     <div className='bulk-tick-head'><b>LIVE TICKS · {selectedMarket.symbol}</b><span>{latestTick ? latestTick.quote : 'WAITING FOR TICKS'}</span></div>
                     <div className='bulk-tick-strip'>{tickDigits.length ? tickDigits.map((tick, index) => <span key={tick.epoch + '-' + index} className={tick.digit % 2 === 0 ? 'even' : 'odd'}><b>{tick.digit}</b><small>{new Date(tick.epoch * 1000).toLocaleTimeString([], { hour12: false })}</small></span>) : <p>Live tick stream appears when Deriv is connected.</p>}</div>
                     <div className='bulk-dispatch-log'><div><b>CONTRACT DISPATCH LOG</b><span>{executionStatus}</span></div><div className='bulk-execution-actions'><button type='button' disabled={isExecuting} onClick={() => void startBulkExecution()}>▶ RUN BULK</button><button type='button' disabled={!isExecuting} onClick={stopBulkExecution}>■ STOP</button><b className={netProfit >= 0 ? 'profit-positive' : 'profit-negative'}>NET {netProfit.toFixed(2)} {client?.currency || ''}</b></div><div className='bulk-dispatch-events'>{dispatchLog.length ? dispatchLog.map((entry, index) => <p key={entry + index}>{entry}</p>) : <p>No contracts dispatched in this session.</p>}</div><small>1-tick digit contracts · orders sent to the active demo/real account only after the confirmation prompt · stop waits for any open contract to settle.</small></div>
