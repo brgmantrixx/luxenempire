@@ -567,12 +567,3 @@
         }
     }
 }
-
-
-/* Tighten native bot-list dialog spacing without altering Blockly/import behavior. */
-.load-strategy__container{height:calc(100dvh - 210px)!important;min-height:320px!important;}
-.load-strategy__container--has-footer{height:calc(100dvh - 210px)!important;min-height:320px!important;}
-.load-strategy__preview-workspace{height:calc(100dvh - 270px)!important;min-height:280px!important;padding:10px!important;margin:0 8px 8px!important;}
-.load-strategy__preview-workspace-container{margin-bottom:10px!important;min-height:0!important;}
-.bot-list__wrapper{width:min(100%,760px)!important;}
-.bot-list__table{height:auto!important;max-height:calc(100dvh - 260px)!important;}

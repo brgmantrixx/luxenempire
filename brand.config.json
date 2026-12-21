@@ -1,15 +1,15 @@
 {
-    "brand_name": "LUXEN TRADES",
-    "brand_domain": "luxenempire.com",
+    "brand_name": "YourBrand",
+    "brand_domain": "yourbrand.com",
     "brand_hostname": {
-        "staging": "staging.luxenempire.com/dashboard",
-        "production": "luxenempire.com/dashboard"
+        "staging": "staging.yourbrand.com/dashboard",
+        "production": "yourbrand.com/dashboard"
     },
     "domain_name": "YourBrand.com",
     "colors": {
-        "primary": "#e11d48",
-        "secondary": "#15171c",
-        "tertiary": "#f59e0b",
+        "primary": "#06841f",
+        "secondary": "#64748b",
+        "tertiary": "#8b5cf6",
         "success": "#10b981",
         "danger": "#ef4444",
         "warning": "#f59e0b",
@@ -48,9 +48,30 @@
         }
     },
     "color_variants": {
-        "light_variants": [100, 200, 300, 400, 500],
-        "dark_variants": [600, 700, 800, 900],
-        "opacity_variants": [10, 20, 30, 40, 50, 60, 70, 80, 90]
+        "light_variants": [
+            100,
+            200,
+            300,
+            400,
+            500
+        ],
+        "dark_variants": [
+            600,
+            700,
+            800,
+            900
+        ],
+        "opacity_variants": [
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+        ]
     },
     "theme_config": {
         "enable_dynamic_themes": true,
@@ -58,15 +79,21 @@
         "css_variable_prefix": "--brand"
     },
     "platform": {
-        "name": "LUXEN TRADES",
-        "i18n": { "default_language": "EN" },
+        "name": "LUXEN EMPIRE",
+        "i18n": {
+            "default_language": "EN"
+        },
         "footer": {
             "enable_language_settings": false,
             "enable_theme_toggle": true
         },
         "hostname": {
-            "production": { "com": "bot.yourbrand.com" },
-            "staging": { "com": "staging-bot.yourbrand.com" }
+            "production": {
+                "com": "bot.yourbrand.com"
+            },
+            "staging": {
+                "com": "staging-bot.yourbrand.com"
+            }
         },
         "auth2_url": {
             "production": "https://auth.deriv.com/oauth2/",

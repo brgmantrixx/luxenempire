@@ -32,24 +32,3 @@
     touch-action: none;
     overflow: hidden;
 }
-
-
-/* The Blockly surface inherits the available height from the LUXEN shell grid.
-   Avoid fixed viewport subtraction, which left a dead strip beneath the canvas. */
-.luxen-shell[data-active-module='bot-builder'] #scratch_div {
-    width: 100vw !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    max-height: none !important;
-}
-.luxen-shell[data-active-module='bot-builder'] .injectionDiv {
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    max-height: none !important;
-}
-.luxen-shell[data-active-module='bot-builder'] .db-toolbox__category-menu {
-    height: 100% !important;
-    max-height: none !important;
-    overflow-y: auto !important;
-}

@@ -7,6 +7,7 @@ import ChunkLoader from '@/components/loader/chunk-loader';
 import { generateOAuthURL } from '@/components/shared';
 import DesktopWrapper from '@/components/shared_ui/desktop-wrapper';
 import Dialog from '@/components/shared_ui/dialog';
+import MobileWrapper from '@/components/shared_ui/mobile-wrapper';
 import Tabs from '@/components/shared_ui/tabs/tabs';
 import TradeTypeConfirmationModal from '@/components/trade-type-confirmation-modal';
 import TradingViewModal from '@/components/trading-view-chart/trading-view-modal';
@@ -37,6 +38,7 @@ import {
 import { LegacyGuide1pxIcon } from '@deriv/quill-icons/Legacy';
 import { Localize, localize } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
+import RunPanel from '../../components/run-panel';
 import ChartModal from '../chart/chart-modal';
 import Dashboard from '../dashboard';
 import RunStrategy from '../dashboard/run-strategy';
@@ -140,35 +142,40 @@ const AppWrapper = observer(() => {
         resetUrlParamProcessing();
     }, [location.search]);
 
-    // Standalone LUXEN workspaces unmount the original Deriv tabs. Only observe
-    // tab elements while they exist, and clean up observers when switching modules.
     React.useEffect(() => {
-        if (typeof window.IntersectionObserver === 'undefined') return;
-
         const el_dashboard = document.getElementById('id-dbot-dashboard');
         const el_tutorial = document.getElementById('id-tutorials');
 
-        const observer_dashboard = el_dashboard
-            ? new window.IntersectionObserver(
-                  ([entry]) => setLeftTabShadow(!entry.isIntersecting),
-                  { root: null, threshold: 0.5 }
-              )
-            : null;
-        const observer_tutorial = el_tutorial
-            ? new window.IntersectionObserver(
-                  ([entry]) => setRightTabShadow(!entry.isIntersecting),
-                  { root: null, threshold: 0.5 }
-              )
-            : null;
+        const observer_dashboard = new window.IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setLeftTabShadow(false);
+                    return;
+                }
+                setLeftTabShadow(true);
+            },
+            {
+                root: null,
+                threshold: 0.5, // set offset 0.1 means trigger if atleast 10% of element in viewport
+            }
+        );
 
-        if (el_dashboard) observer_dashboard?.observe(el_dashboard);
-        if (el_tutorial) observer_tutorial?.observe(el_tutorial);
-
-        return () => {
-            observer_dashboard?.disconnect();
-            observer_tutorial?.disconnect();
-        };
-    }, [active_tab]);
+        const observer_tutorial = new window.IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setRightTabShadow(false);
+                    return;
+                }
+                setRightTabShadow(true);
+            },
+            {
+                root: null,
+                threshold: 0.5, // set offset 0.1 means trigger if atleast 10% of element in viewport
+            }
+        );
+        observer_dashboard.observe(el_dashboard);
+        observer_tutorial.observe(el_tutorial);
+    });
 
     React.useEffect(() => {
         if (connectionStatus !== CONNECTION_STATUS.OPENED) {
@@ -367,7 +374,7 @@ const AppWrapper = observer(() => {
                         'main__container--active': active_tour && active_tab === DASHBOARD && !isDesktop,
                     })}
                 >
-                    <div className='luxen-workspace'>
+                    <div>
                         {!isDesktop && left_tab_shadow && <span className='tabs-shadow tabs-shadow--left' />}{' '}
                         <Tabs active_index={active_tab} className='main__tabs' onTabItemClick={handleTabChange} top>
                             <div
@@ -453,10 +460,12 @@ const AppWrapper = observer(() => {
             <DesktopWrapper>
                 <div className='main__run-strategy-wrapper'>
                     <RunStrategy />
+                    <RunPanel />
                 </div>
                 <ChartModal />
                 <TradingViewModal />
             </DesktopWrapper>
+            <MobileWrapper>{!is_open && <RunPanel />}</MobileWrapper>
             <Dialog
                 cancel_button_text={cancel_button_text || localize('Cancel')}
                 className='dc-dialog__wrapper--fixed'
