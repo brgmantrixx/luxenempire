@@ -252,9 +252,6 @@ const BulkTrader = observer(() => {
 
     const bestPick = scanResults[0];
     const latestTick = selectedTicks[selectedTicks.length - 1];
-    const predictionLabel = bestPick && bestPick.market.symbol === config.selectedSymbol
-        ? String(bestPick.prediction)
-        : String(config.prediction);
     const connectionLabel = isConnected ? (isAuthorized ? 'ACCOUNT AUTHORIZED' : 'DERIV CONNECTED · LOGIN REQUIRED') : 'OFFLINE';
     const contractLabel = config.contractType === 'OVER' ? 'DIGIT OVER' : config.contractType === 'UNDER' ? 'DIGIT UNDER' :
         config.contractType === 'MATCH' ? 'MATCHES' : config.contractType === 'DIFFERS' ? 'DIFFERS' :
@@ -266,11 +263,7 @@ const BulkTrader = observer(() => {
         let subscriptionId: string | undefined;
         let settled = false;
         let timer: number;
-        const messageSubscription = api.onMessage().subscribe(({ data }: any) => {
-            const contract = data?.proposal_open_contract;
-            if (data?.msg_type === 'proposal_open_contract' &&
-                String(contract?.contract_id) === String(contractId) && contract?.is_sold) finish(contract);
-        });
+        let messageSubscription: any;
         const cleanup = () => {
             window.clearTimeout(timer);
             messageSubscription?.unsubscribe?.();
@@ -282,6 +275,11 @@ const BulkTrader = observer(() => {
             cleanup();
             resolve(contract);
         };
+        messageSubscription = api.onMessage().subscribe(({ data }: any) => {
+            const contract = data?.proposal_open_contract;
+            if (data?.msg_type === 'proposal_open_contract' &&
+                String(contract?.contract_id) === String(contractId) && contract?.is_sold) finish(contract);
+        });
         timer = window.setTimeout(() => {
             if (settled) return;
             settled = true;
@@ -291,6 +289,7 @@ const BulkTrader = observer(() => {
         api.send({ proposal_open_contract: 1, contract_id: contractId, subscribe: 1 }).then((response: any) => {
             if (response?.error) throw new Error(response.error.message || 'Unable to monitor contract settlement');
             subscriptionId = response?.subscription?.id;
+            if (settled && subscriptionId) api.send({ forget: subscriptionId }).catch(() => undefined);
             const contract = response?.proposal_open_contract;
             if (contract?.is_sold) finish(contract);
         }).catch((error: any) => {
