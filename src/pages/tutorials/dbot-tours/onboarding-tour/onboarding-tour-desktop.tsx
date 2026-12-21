@@ -9,7 +9,7 @@ import { useTourHandler } from '../useTourHandler';
 
 const OnboardingTourDesktop = observer(() => {
     const { dashboard } = useStore();
-    const { active_tab, active_tour, setActiveTour, setTourDialogVisibility, is_tour_dialog_visible } = dashboard;
+    const { active_tour, setActiveTour } = dashboard;
     const { is_close_tour, is_finished, handleJoyrideCallback, setIsCloseTour } = useTourHandler();
     React.useEffect(() => {
         if (is_close_tour || is_finished) {
