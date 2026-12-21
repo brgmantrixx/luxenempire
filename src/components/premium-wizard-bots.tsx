@@ -180,6 +180,10 @@ const PremiumWizardBots = observer(({ onConfigureAndRun }: { onConfigureAndRun: 
             const eligible: { market: Market; recent: number; previous: number; decline: number }[] = [];
             for (let index = 0; index < unique.length; index += 4) {
                 const batch = unique.slice(index, index + 4);
+                const batchNumber = Math.floor(index / 4) + 1;
+                const totalBatches = Math.ceil(unique.length / 4);
+                setScannerStatus('SCANNING MARKETS · BATCH ' + batchNumber + ' / ' + totalBatches);
+                addLog('Scanning ' + batch.map(market => market.name).join(', ') + '.');
                 const results = await Promise.all(batch.map(async market => {
                     try {
                         const response: any = await api.send({ ticks_history: market.symbol, count: sampleSize, end: 'latest', style: 'ticks' });

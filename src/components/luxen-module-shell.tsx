@@ -309,9 +309,17 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                 workspace.scrollCenter?.();
                 if (pendingBotImport.executeAfterLoad) {
                     window.setTimeout(() => {
-                        const runButton = document.querySelector('#db-animation__run-button') as HTMLButtonElement | null;
-                        if (runButton) runButton.click();
-                        else window.alert('The configured NEXUS U8 bot was loaded, but the Deriv Run button was not ready. Review the Bot Builder and press Run.');
+                        // Invoke the same Deriv run-panel action as the native Run button.
+                        // A synthetic DOM click can be ignored when the button is disabled or
+                        // its rendered state has not caught up with the newly imported Blockly XML.
+                        run_panel.setActiveTabIndex(0);
+                        void run_panel.onRunButtonClick().then(() => {
+                            if (!run_panel.is_running) {
+                                window.alert('The configured NEXUS U8 bot was loaded, but Deriv did not start it. Check the Bot Builder blocks and Deriv account status, then press the native Run button.');
+                            }
+                        }).catch(error => {
+                            window.alert(error instanceof Error ? error.message : 'The configured NEXUS U8 bot loaded, but Deriv could not start execution. Press the native Run button to review the error.');
+                        });
                     }, 900);
                 }
                 setPendingBotImport(null);
