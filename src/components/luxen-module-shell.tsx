@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { generateOAuthURL } from '@/components/shared';
 import AnalysisTool from './analysis-tool';
 import BulkTrader from './bulk-trader';
 import PremiumWizardBots from './premium-wizard-bots';
@@ -236,15 +235,6 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
         window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#bot_builder`);
     };
 
-    const handleLogin = async () => {
-        try {
-            const oauthUrl = await generateOAuthURL();
-            if (oauthUrl) window.location.assign(oauthUrl);
-        } catch (error) {
-            console.error('Unable to start Deriv login:', error);
-        }
-    };
-
     const loadFreeBot = async (botPath: string, botName: string) => {
         try {
             const response = await fetch(botPath);
@@ -343,10 +333,6 @@ const LuxenModuleShell = ({ children }: { children: React.ReactNode }) => {
                     </button>
                 ))}
                 </nav>
-                <div className='luxen-header-actions'>
-                    <button className='luxen-auth-button luxen-auth-button--login' type='button' onClick={handleLogin}>Log in</button>
-                    <a className='luxen-auth-button luxen-auth-button--signup' href={process.env.NEXT_PUBLIC_DERIV_REFERRAL_LINK || 'https://deriv.com/'} target='_blank' rel='noreferrer'>Sign up</a>
-                </div>
             </header>
             </div>
             <div className='luxen-workspace-content'>
