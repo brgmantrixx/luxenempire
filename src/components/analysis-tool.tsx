@@ -76,6 +76,12 @@ const toTicks = (history: any, pipSize = 2): Tick[] => {
     })).filter((tick: Tick) => Number.isFinite(tick.quote) && Number.isFinite(tick.epoch)).slice(-1000);
 };
 
+const apiErrorMessage = (reason: any, fallback: string) => {
+    if (reason instanceof Error && reason.message) return reason.message;
+    const message = reason?.error?.message ?? reason?.message ?? reason?.error ?? reason;
+    return typeof message === 'string' && message.trim() ? message : fallback;
+};
+
 const clock = (epoch: number) => new Date(epoch * 1000).toLocaleTimeString([], { hour12: false });
 
 const getStats = (ticks: Tick[]) => {
@@ -151,7 +157,7 @@ const AnalysisTool = () => {
             const symbols = (response?.active_symbols || []).map((item: any) => String(item.symbol));
             setAvailableSymbols(symbols);
         }).catch((reason: any) => {
-            if (mounted) setError(reason instanceof Error ? reason.message : 'Unable to read Deriv active markets');
+            if (mounted) setError(apiErrorMessage(reason, 'Unable to read Deriv active markets'));
         });
         return () => { mounted = false; };
     }, [connectionStatus]);
@@ -196,7 +202,7 @@ const AnalysisTool = () => {
         }).catch((reason: any) => {
             if (mounted) {
                 setStatus('FEED ERROR');
-                setError(reason instanceof Error ? reason.message : 'Unable to connect to live Deriv ticks');
+                setError(apiErrorMessage(reason, 'Unable to connect to live Deriv ticks'));
             }
         });
         return () => {
