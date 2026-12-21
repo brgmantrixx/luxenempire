@@ -82,3 +82,26 @@
 @media(max-width:1000px){.lat-intel-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.lat-four-grid{grid-template-columns:1fr 1fr}.lat-scanner{grid-column:1/-1}}
 @media(max-width:650px){.luxen-analysis{padding:7px}.lat-intel-heading{align-items:flex-start}.lat-intel-controls{grid-template-columns:1fr 1fr}.lat-intel-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.lat-four-grid{grid-template-columns:1fr}.lat-scanner{grid-column:auto}.lat-digit-ball{width:clamp(40px,11vw,58px)}.lat-recent-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.lat-scanner-heading{align-items:flex-start}.lat-scan-button{padding:0 9px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){.lat-digit-track i,.lat-scan-progress i{transition:none}}
+
+/* High-contrast controls for the digit-analysis workspace. */
+.luxen-analysis .digit-panel select,
+.luxen-analysis .digit-panel input,
+.luxen-analysis .lat-intel-controls select,
+.luxen-analysis .lat-intel-controls input {
+    background: #fff !important;
+    color: #000 !important;
+    -webkit-text-fill-color: #000 !important;
+    opacity: 1 !important;
+    color-scheme: light;
+}
+.luxen-analysis .digit-panel input::placeholder,
+.luxen-analysis .lat-intel-controls input::placeholder {
+    color: #000 !important;
+    -webkit-text-fill-color: #000 !important;
+    opacity: 1 !important;
+}
+.luxen-analysis .digit-panel option,
+.luxen-analysis .lat-intel-controls option {
+    background: #fff !important;
+    color: #000 !important;
+}
